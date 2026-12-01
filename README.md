@@ -1,0 +1,47 @@
+# TrueSquare: Table to CSV, Excel & Markdown
+
+A Chrome extension by Carpenter Apps. Copy any table on a web page as CSV, Excel-ready text, Markdown or HTML. Free, no row limits, no account, no tracking.
+
+This repository holds the free core, licensed under GPL-3.0.
+
+## What it does
+
+- Finds every table on the page: real `<table>`s, ARIA grids built from `div`s, and list-built tables such as `ul > li > div`.
+- Copies the table you pick for Excel or Google Sheets (tab-separated), or as CSV, Markdown or HTML.
+- Downloads CSV with a UTF-8 BOM, so Excel opens accents and non-Latin text correctly.
+- Keeps values exactly as the page shows them: `1,420` stays `1,420`.
+- Expands merged cells, flattens lists to `a; b; c`, and can keep links as Markdown links.
+- Neutralises spreadsheet formulas in CSV (`=`, `@`, and `+`/`-` that aren't numbers) so a malicious page can't plant one in your file.
+
+## Privacy
+
+- Permissions: `activeTab`, `scripting` and `clipboardWrite`. Nothing runs until you click the toolbar icon, and then only on that tab.
+- No network requests, no analytics, no remote code, no storage. The bundle is not minified, so you can read exactly what runs.
+
+## Develop
+
+Requires [Bun](https://bun.sh).
+
+```sh
+bun install
+bun test          # unit tests (DOM via happy-dom)
+bun run typecheck
+bun run build     # writes dist/
+```
+
+Load `dist/` in Chrome: open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick the `dist` folder.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/core/extract.ts` | Table, ARIA grid and repeated-layout to matrix; cell text rules |
+| `src/core/detect.ts` | Finds table-like structures and labels them |
+| `src/core/format.ts` | CSV, TSV, Markdown and HTML output |
+| `src/ui/overlay.ts` | The picker panel (Shadow DOM) |
+| `src/content.ts` | Injected on click; toggles the panel |
+| `src/background.ts` | Service worker; injects the content script |
+
+## License
+
+GPL-3.0-only. See `LICENSE`.
