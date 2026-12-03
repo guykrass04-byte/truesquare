@@ -2,17 +2,22 @@
 import { findTables, type Candidate } from "../core/detect";
 import { dropEmpty, type Matrix } from "../core/extract";
 import { serialise, toCSV, type Format } from "../core/format";
+import { decimalForLang, toXLSX } from "../core/xlsx";
+
+export type Action = Format | "csv-download" | "xlsx-download";
+
+export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 export interface OverlayDeps {
   copy?: (text: string) => Promise<void>;
-  download?: (filename: string, text: string, mime: string) => void;
+  download?: (filename: string, data: string | Uint8Array, mime: string) => void;
 }
 
 export interface Overlay {
   host: HTMLElement;
   candidates: Candidate[];
   select(index: number): void;
-  exportSelected(format: Format | "csv-download"): Promise<string>;
+  exportSelected(action: Action): Promise<string | Uint8Array>;
   destroy(): void;
 }
 
@@ -44,6 +49,7 @@ ul { list-style: none; margin: 8px 0; padding: 0 6px; max-height: 220px; overflo
 .opts { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px 8px; font-size: 12px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 12px; }
 button.fmt { padding: 8px; border: 1px solid #d6d3d1; border-radius: 6px; background: #fafaf9; color: #1c1917; cursor: pointer; font-size: 12px; }
+button.fmt.wide { grid-column: 1 / -1; }
 button.fmt.primary { grid-column: 1 / -1; background: #1d4ed8 !important; color: #fff !important; border-color: #1d4ed8 !important; font-weight: 600; }
 button.fmt:disabled { opacity: .45; cursor: default; }
 .status { min-height: 18px; padding: 0 12px 10px; color: #57534e; font-size: 12px; }
@@ -68,8 +74,8 @@ async function defaultCopy(text: string): Promise<void> {
   }
 }
 
-function defaultDownload(filename: string, text: string, mime: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+function defaultDownload(filename: string, data: string | Uint8Array, mime: string): void {
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
@@ -123,15 +129,16 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   opts.append(linksLabel, emptyLabel);
 
   const grid = el("div", { class: "grid" });
-  const actions: [Format | "csv-download", string, boolean][] = [
-    ["tsv", "Copy for Excel / Sheets", true],
-    ["csv", "Copy CSV", false],
-    ["markdown", "Copy Markdown", false],
-    ["html", "Copy HTML", false],
-    ["csv-download", "Download CSV", false],
+  const actions: [Action, string, string][] = [
+    ["tsv", "Copy for Excel / Sheets", "fmt primary"],
+    ["csv", "Copy CSV", "fmt"],
+    ["markdown", "Copy Markdown", "fmt"],
+    ["html", "Copy HTML", "fmt"],
+    ["csv-download", "Download CSV", "fmt"],
+    ["xlsx-download", "Download Excel (.xlsx)", "fmt wide"],
   ];
-  const buttons = actions.map(([fmt, label, primary]) => {
-    const b = el("button", { class: primary ? "fmt primary" : "fmt", "data-format": fmt }, label);
+  const buttons = actions.map(([fmt, label, cls]) => {
+    const b = el("button", { class: cls, "data-format": fmt }, label);
     b.disabled = true;
     grid.append(b);
     return b;
@@ -204,6 +211,15 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     async exportSelected(format) {
       if (selected < 0) throw new Error("No table selected");
       const m = matrix();
+      if (format === "xlsx-download") {
+        const data = toXLSX(m, {
+          sheetName: candidates[selected].label,
+          decimalHint: decimalForLang(document.documentElement.lang),
+        });
+        download(fileNameFor(document.title, "xlsx"), data, XLSX_MIME);
+        status.textContent = `Downloaded ${m.length} rows as Excel.`;
+        return data;
+      }
       if (format === "csv-download") {
         const text = toCSV(m, { bom: true, escapeFormulas: true });
         download(fileNameFor(document.title, "csv"), text, "text/csv;charset=utf-8");
@@ -225,7 +241,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
 
   buttons.forEach((b) =>
     b.addEventListener("click", () => {
-      api.exportSelected(b.dataset.format as Format | "csv-download").catch((err: unknown) => {
+      api.exportSelected(b.dataset.format as Action).catch((err: unknown) => {
         status.textContent = err instanceof Error ? err.message : "Something went wrong.";
       });
     }),

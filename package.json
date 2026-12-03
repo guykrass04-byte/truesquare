@@ -10,7 +10,9 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "fflate": "0.8.3"
+  },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
     "@types/bun": "^1.4.5",

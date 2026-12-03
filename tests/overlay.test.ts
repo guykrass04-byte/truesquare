@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fileNameFor, mountOverlay } from "../src/ui/overlay";
+import { strFromU8, unzipSync } from "fflate";
+import { fileNameFor, mountOverlay, XLSX_MIME } from "../src/ui/overlay";
 
 beforeEach(() => {
   document.body.innerHTML = "";
@@ -55,13 +56,28 @@ describe("overlay", () => {
 
   test("download CSV has a BOM and a safe filename", async () => {
     twoTables();
-    const downloads: [string, string, string][] = [];
+    const downloads: [string, string | Uint8Array, string][] = [];
     const o = mountOverlay({ copy: async () => {}, download: (f, t, m) => void downloads.push([f, t, m]) });
     o.select(0);
     await o.exportSelected("csv-download");
     expect(downloads[0][0]).toBe("Q3 Sales Report.csv");
     expect(downloads[0][1]).toBe("﻿A,B\r\n1,link");
     expect(downloads[0][2]).toBe("text/csv;charset=utf-8");
+    o.destroy();
+  });
+
+  test("download Excel writes an .xlsx with real numbers and a safe filename", async () => {
+    document.body.innerHTML = `<table><caption>Sales</caption><tr><th>Item</th><th>Units</th></tr><tr><td>Widget</td><td>1,420</td></tr></table>`;
+    const downloads: [string, string | Uint8Array, string][] = [];
+    const o = mountOverlay({ copy: async () => {}, download: (f, d, m) => void downloads.push([f, d, m]) });
+    await o.exportSelected("xlsx-download");
+    const [name, data, mime] = downloads[0];
+    expect(name).toBe("Q3 Sales Report.xlsx");
+    expect(mime).toBe(XLSX_MIME);
+    const files = unzipSync(data as Uint8Array);
+    expect(strFromU8(files["xl/worksheets/sheet1.xml"])).toContain("<v>1420</v>");
+    expect(strFromU8(files["xl/workbook.xml"])).toContain('name="Table 1 Sales"');
+    expect(o.host.shadowRoot!.querySelector(".status")?.textContent).toBe("Downloaded 2 rows as Excel.");
     o.destroy();
   });
 
