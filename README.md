@@ -8,9 +8,11 @@ This repository holds the free core, licensed under GPL-3.0.
 
 - Finds every table on the page: real `<table>`s, ARIA grids built from `div`s, and list-built tables such as `ul > li > div`.
 - Copies the table you pick for Excel or Google Sheets (tab-separated), or as CSV, Markdown or HTML.
+- Shows a preview of the first rows before you export, with a column picker: untick columns to drop them, or use the arrows to reorder. Every copy and download follows the preview.
 - Downloads CSV with a UTF-8 BOM, so Excel opens accents and non-Latin text correctly.
 - Downloads a real Excel file (.xlsx) where numbers are numbers: `1,420` becomes 1420, `12.5%` becomes 0.125 and `$1,299.00` keeps its currency format. Each column's decimal separator is worked out from its own values, so `1.234,56` on a German page comes out right. Codes like `007`, phone numbers and 16-digit IDs stay text.
-- Keeps values exactly as the page shows them: `1,420` stays `1,420`.
+- Keeps values exactly as the page shows them in CSV, Markdown and HTML: `1,420` stays `1,420`.
+- **Copy for Excel / Sheets** writes numbers the way your spreadsheet reads them, so a German page's `652.230` pastes as 652230 into an English Excel instead of 652.23, and an English `1,420` pastes as 1420 into a German one instead of 1,42.
 - Expands merged cells, flattens lists to `a; b; c`, and can keep links as Markdown links.
 - Neutralises spreadsheet formulas in CSV (`=`, `@`, and `+`/`-` that aren't numbers) so a malicious page can't plant one in your file.
 
@@ -40,6 +42,8 @@ Load `dist/` in Chrome: open `chrome://extensions`, turn on Developer mode, clic
 | `src/core/extract.ts` | Table, ARIA grid and repeated-layout to matrix; cell text rules |
 | `src/core/detect.ts` | Finds table-like structures and labels them |
 | `src/core/format.ts` | CSV, TSV, Markdown and HTML output |
+| `src/core/columns.ts` | Column picker model: drop and reorder columns |
+| `src/core/localise.ts` | Rewrites numbers for the reader's locale (Copy for Excel / Sheets) |
 | `src/core/xlsx.ts` | .xlsx writer: number parsing, styles, shared strings, zip |
 | `src/ui/overlay.ts` | The picker panel (Shadow DOM) |
 | `src/content.ts` | Injected on click; toggles the panel |

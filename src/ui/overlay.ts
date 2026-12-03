@@ -1,7 +1,19 @@
 // The picker panel. Lives in a Shadow DOM so the page's CSS can't touch it, and vice versa.
 import { findTables, type Candidate } from "../core/detect";
 import { dropEmpty, type Matrix } from "../core/extract";
-import { serialise, toCSV, type Format } from "../core/format";
+import {
+  applyPlan,
+  columnLabels,
+  defaultPlan,
+  isDefaultPlan,
+  moveColumn,
+  selectedColumns,
+  toggleColumn,
+  widthOf,
+  type ColumnPlan,
+} from "../core/columns";
+import { serialise, toCSV, toTSV, type Format } from "../core/format";
+import { decimalOfLocale, localiseNumbers } from "../core/localise";
 import { decimalForLang, toXLSX } from "../core/xlsx";
 
 export type Action = Format | "csv-download" | "xlsx-download";
@@ -11,6 +23,8 @@ export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsh
 export interface OverlayDeps {
   copy?: (text: string) => Promise<void>;
   download?: (filename: string, data: string | Uint8Array, mime: string) => void;
+  /** The reader's locale, for "Copy for Excel / Sheets" numbers. Defaults to the browser's. */
+  readerLocale?: string;
 }
 
 export interface Overlay {
@@ -22,18 +36,24 @@ export interface Overlay {
 }
 
 const HOST_ID = "truesquare-host";
+const PREVIEW_ROWS = 6;
 
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.panel { position: fixed; top: 16px; right: 16px; width: 320px; max-height: calc(100vh - 32px); overflow: auto;
+[hidden] { display: none !important; }
+.panel { position: fixed; top: 16px; right: 16px; width: 360px; max-height: calc(100vh - 32px); overflow: auto;
   background: #fff; color: #1c1917; border: 1px solid #d6d3d1; border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 2147483647; font-size: 13px; line-height: 1.4; }
 @media (prefers-color-scheme: dark) {
   .panel { background: #1c1917; color: #f5f5f4; border-color: #44403c; }
   .item:hover, .item[aria-selected="true"] { background: #292524 !important; }
   button.fmt { background: #292524 !important; color: #f5f5f4 !important; border-color: #57534e !important; }
-  .hint, .meta, .status { color: #a8a29e !important; }
+  .hint, .meta, .status, .pmeta { color: #a8a29e !important; }
+  .pvwrap, .pv th, .pv td { border-color: #44403c !important; }
+  .pv th { background: #292524 !important; }
+  button.mv { background: #292524 !important; border-color: #57534e !important; }
+  button.link { color: #93c5fd !important; }
 }
 header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid rgba(120,113,108,.3); }
 header strong { font-size: 14px; }
@@ -52,6 +72,23 @@ button.fmt { padding: 8px; border: 1px solid #d6d3d1; border-radius: 6px; backgr
 button.fmt.wide { grid-column: 1 / -1; }
 button.fmt.primary { grid-column: 1 / -1; background: #1d4ed8 !important; color: #fff !important; border-color: #1d4ed8 !important; font-weight: 600; }
 button.fmt:disabled { opacity: .45; cursor: default; }
+.preview { padding: 0 12px 10px; }
+.pmeta { font-size: 12px; color: #57534e; margin-bottom: 4px; }
+.pvwrap { overflow: auto; max-height: 170px; border: 1px solid #e7e5e4; border-radius: 6px; }
+table.pv { border-collapse: collapse; font-size: 11px; width: max-content; min-width: 100%; }
+.pv th, .pv td { padding: 3px 6px; border-bottom: 1px solid #e7e5e4; text-align: left; max-width: 160px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv th { position: sticky; top: 0; background: #f5f5f4; font-weight: 600; }
+details.cols { margin-top: 8px; font-size: 12px; }
+details.cols summary { cursor: pointer; padding: 2px 0; }
+ol.collist { list-style: none; margin: 4px 0; padding: 0; max-height: 180px; overflow: auto; }
+.col { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+.col label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.col.off label { opacity: .55; text-decoration: line-through; }
+button.mv { width: 24px; height: 22px; padding: 0; border: 1px solid #d6d3d1; border-radius: 4px; background: #fafaf9;
+  color: inherit; cursor: pointer; font-size: 12px; }
+button.mv:disabled { opacity: .35; cursor: default; }
+button.link { background: none; border: 0; padding: 2px 0; color: #1d4ed8; cursor: pointer; font-size: 12px; }
 .status { min-height: 18px; padding: 0 12px 10px; color: #57534e; font-size: 12px; }
 .box { position: fixed; pointer-events: none; border: 2px solid #1d4ed8; background: rgba(29,78,216,.08);
   border-radius: 3px; z-index: 2147483646; display: none; }
@@ -115,7 +152,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   const closeBtn = el("button", { class: "close", "aria-label": "Close", title: "Close (Esc)" }, "×");
   header.append(closeBtn);
 
-  const hint = el("div", { class: "hint" }, "1. Pick a table  ·  2. Choose a format  ·  3. Paste anywhere");
+  const hint = el("div", { class: "hint" }, "1. Pick a table  ·  2. Check the preview  ·  3. Copy or download");
   const list = el("ul", { role: "listbox", "aria-label": "Tables on this page" });
 
   const opts = el("div", { class: "opts" });
@@ -127,6 +164,17 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   emptyBox.checked = true;
   emptyLabel.append(emptyBox, " Skip empty rows and columns");
   opts.append(linksLabel, emptyLabel);
+
+  const preview = el("section", { class: "preview", "aria-label": "Preview" });
+  preview.hidden = true;
+  const previewMeta = el("div", { class: "pmeta" });
+  const previewWrap = el("div", { class: "pvwrap" });
+  const colsDetails = el("details", { class: "cols" });
+  const colsSummary = el("summary");
+  const colsList = el("ol", { class: "collist", "aria-label": "Columns to export" });
+  const colsReset = el("button", { class: "link", type: "button" }, "Reset columns");
+  colsDetails.append(colsSummary, colsList, colsReset);
+  preview.append(previewMeta, previewWrap, colsDetails);
 
   const grid = el("div", { class: "grid" });
   const actions: [Action, string, string][] = [
@@ -145,7 +193,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   });
   const status = el("div", { class: "status", role: "status", "aria-live": "polite" });
 
-  panel.append(header, hint, list, opts, grid, status);
+  panel.append(header, hint, list, opts, preview, grid, status);
   root.append(style, box, panel);
   document.documentElement.appendChild(host);
 
@@ -180,10 +228,97 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     list.append(li);
   });
 
-  const matrix = (): Matrix => {
-    const m = candidates[selected].extract({ links: linksBox.checked ? "markdown" : "text" });
-    return emptyBox.checked ? dropEmpty(m) : m;
+  // The extracted table is cached per (table, options), so the preview and every export share one read.
+  let base: Matrix = [];
+  let baseKey = "";
+  let plan: ColumnPlan = defaultPlan(0);
+
+  const baseMatrix = (): Matrix => {
+    const key = `${selected}|${linksBox.checked}|${emptyBox.checked}`;
+    if (key !== baseKey) {
+      const m = candidates[selected].extract({ links: linksBox.checked ? "markdown" : "text" });
+      base = emptyBox.checked ? dropEmpty(m) : m;
+      baseKey = key;
+      // A different column count (e.g. "skip empty" toggled) makes the old plan meaningless.
+      if (plan.order.length !== widthOf(base)) plan = defaultPlan(widthOf(base));
+    }
+    return base;
   };
+  const matrix = (): Matrix => applyPlan(baseMatrix(), plan);
+
+  const columnRow = (src: number, pos: number, label: string): HTMLLIElement => {
+    const on = plan.include[src];
+    const li = el("li", { class: on ? "col" : "col off" });
+    const lab = el("label", { title: label });
+    const cb = el("input", { type: "checkbox", "data-col": String(src) }) as HTMLInputElement;
+    cb.checked = on;
+    cb.addEventListener("change", () => {
+      plan = toggleColumn(plan, src, cb.checked);
+      render();
+      colsList.querySelector<HTMLInputElement>(`input[data-col="${src}"]`)?.focus();
+    });
+    lab.append(cb, ` ${label}`);
+    const mover = (dir: "up" | "down") => {
+      const b = el("button", {
+        class: "mv",
+        type: "button",
+        "data-col": String(src),
+        "data-dir": dir,
+        "aria-label": `Move ${label} ${dir}`,
+        title: dir === "up" ? "Move up" : "Move down",
+      }, dir === "up" ? "↑" : "↓");
+      b.disabled = dir === "up" ? pos === 0 : pos === plan.order.length - 1;
+      b.addEventListener("click", () => {
+        plan = moveColumn(plan, src, dir === "up" ? -1 : 1);
+        render();
+        // Keep keyboard focus on the column that moved.
+        const again = colsList.querySelector<HTMLButtonElement>(`button[data-col="${src}"][data-dir="${dir}"]`);
+        (again && !again.disabled ? again : colsList.querySelector<HTMLInputElement>(`input[data-col="${src}"]`))?.focus();
+      });
+      return b;
+    };
+    li.append(lab, mover("up"), mover("down"));
+    return li;
+  };
+
+  const render = () => {
+    if (selected < 0) return;
+    const b = baseMatrix();
+    const out = applyPlan(b, plan);
+    const cols = selectedColumns(plan).length;
+    preview.hidden = false;
+    previewMeta.textContent =
+      `Preview · ${out.length} rows × ${cols} cols` + (out.length > PREVIEW_ROWS ? ` (first ${PREVIEW_ROWS} shown)` : "");
+
+    if (cols === 0 || out.length === 0) {
+      previewWrap.replaceChildren(el("div", { class: "empty" }, cols === 0 ? "No columns selected." : "This table is empty."));
+    } else {
+      const t = el("table", { class: "pv" });
+      out.slice(0, PREVIEW_ROWS).forEach((row, r) => {
+        const tr = el("tr");
+        for (const v of row) {
+          const cell = el(r === 0 ? "th" : "td", v.length > 60 ? { title: v.slice(0, 500) } : {});
+          cell.textContent = v.length > 60 ? `${v.slice(0, 59)}…` : v;
+          tr.append(cell);
+        }
+        t.append(tr);
+      });
+      previewWrap.replaceChildren(t);
+    }
+
+    const labels = columnLabels(b);
+    colsSummary.textContent = `Columns: ${cols} of ${plan.order.length}`;
+    colsReset.hidden = isDefaultPlan(plan);
+    colsList.replaceChildren(...plan.order.map((src, pos) => columnRow(src, pos, labels[src])));
+    buttons.forEach((btn) => (btn.disabled = cols === 0));
+  };
+
+  linksBox.addEventListener("change", render);
+  emptyBox.addEventListener("change", render);
+  colsReset.addEventListener("click", () => {
+    plan = defaultPlan(widthOf(baseMatrix()));
+    render();
+  });
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") api.destroy();
@@ -198,9 +333,10 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     candidates,
     select(index) {
       if (!candidates[index]) return;
+      if (index !== selected) plan = defaultPlan(0); // a new table starts with all its columns
       selected = index;
       list.querySelectorAll(".item").forEach((b, i) => b.setAttribute("aria-selected", String(i === index)));
-      buttons.forEach((b) => (b.disabled = false));
+      render();
       const target = candidates[index].el;
       // Only scroll if the table is off screen, and never jump the page to the top.
       const r = target.getBoundingClientRect();
@@ -211,6 +347,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     async exportSelected(format) {
       if (selected < 0) throw new Error("No table selected");
       const m = matrix();
+      if (selectedColumns(plan).length === 0) throw new Error("Pick at least one column.");
       if (format === "xlsx-download") {
         const data = toXLSX(m, {
           sheetName: candidates[selected].label,
@@ -226,7 +363,15 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
         status.textContent = `Downloaded ${m.length} rows as CSV.`;
         return text;
       }
-      const text = serialise(m, format);
+      const text =
+        format === "tsv"
+          ? toTSV(
+              localiseNumbers(m, {
+                pageDecimal: decimalForLang(document.documentElement.lang),
+                readerDecimal: decimalOfLocale(deps.readerLocale ?? navigator.language),
+              }),
+            )
+          : serialise(m, format);
       await copy(text);
       status.textContent = `Copied ${m.length} rows × ${m[0]?.length ?? 0} cols.`;
       return text;
