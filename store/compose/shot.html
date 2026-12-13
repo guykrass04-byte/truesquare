@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- Store screenshot composer: a 1280x800 frame with a headline and a real capture of the panel.
+     Usage: shot.html?img=../raw/s1-panel.png&h=Headline&s=Subline -->
+<style>
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { background: #1d4ed8; font-family: "Liberation Sans", Arial, sans-serif; color: #fff; position: relative; }
+  .text { position: absolute; left: 44px; top: 0; bottom: 0; width: 280px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; margin-bottom: 36px; opacity: .95; }
+  .brand img { width: 36px; height: 36px; border-radius: 8px; box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+  h1 { font-size: 38px; line-height: 1.12; margin: 0 0 20px; font-weight: 700; letter-spacing: -0.5px; }
+  p { font-size: 19px; line-height: 1.45; margin: 0; color: #dbe4ff; }
+  /* Shows the capture from x=200 (where the demo pages' content starts) at 5/6 scale. */
+  .frame { position: absolute; left: 350px; top: 66px; width: 900px; height: 667px; overflow: hidden;
+           border-radius: 14px; box-shadow: 0 24px 60px rgba(8, 20, 70, .45); background: #fff; }
+  .frame img { display: block; width: 1067px; margin-left: -167px; }
+</style></head>
+<body>
+  <div class="text">
+    <div class="brand"><img src="../../static/icons/icon-128.png" alt="">TrueSquare</div>
+    <h1 id="h"></h1>
+    <p id="s"></p>
+  </div>
+  <div class="frame"><img id="img" alt=""></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("h").textContent = q.get("h");
+  document.getElementById("s").textContent = q.get("s");
+  document.getElementById("img").src = q.get("img");
+</script>
+</body></html>
