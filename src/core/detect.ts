@@ -26,8 +26,13 @@ const SKIP_CONTAINERS = "nav,header,footer,menu,select,svg,[role=navigation],[ro
 function labelFor(el: Element, index: number, header: string[]): string {
   const caption = el.tagName === "TABLE" ? (el as HTMLTableElement).caption?.textContent?.trim() : "";
   const aria = el.getAttribute("aria-label")?.trim();
-  const byId = el.getAttribute("aria-labelledby");
-  const labelled = byId ? el.ownerDocument.getElementById(byId)?.textContent?.trim() : "";
+  // aria-labelledby is a space-separated list of ids; the name is their texts joined.
+  const labelled = (el.getAttribute("aria-labelledby") ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((id) => el.ownerDocument.getElementById(id)?.textContent?.trim() ?? "")
+    .filter(Boolean)
+    .join(" ");
   let name = (caption || aria || labelled || "").replace(/\s+/g, " ");
   if (!name) {
     const cells = header.map((h) => h.replace(/\s+/g, " ").trim()).filter(Boolean);

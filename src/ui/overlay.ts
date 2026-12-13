@@ -14,7 +14,7 @@ import {
   type ColumnPlan,
 } from "../core/columns";
 import { findTables, type Candidate } from "../core/detect";
-import { ExportError } from "../core/errors";
+import { ClipboardBlocked, ExportError } from "../core/errors";
 import { dropEmpty, type Matrix } from "../core/extract";
 import { toCSV, toHTML, toMarkdown, toTSV, type Format } from "../core/format";
 import { splitLinks } from "../core/links";
@@ -67,31 +67,35 @@ const LIVE_READY_MS = 120;
 
 const CSS = `
 :host { all: initial; }
+/* Tokens live on :host so the page outline (.box) shares them with the panel.
+   --accent-fg is the accent used as a foreground on neutral surfaces: links, ticks, the last-used dot. */
+:host {
+  --bg: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --border: #d6d3d1;
+  --hover: #f5f5f4; --btn: #fafaf9; --sel-bg: #eff6ff; --sel-border: #93c5fd; --accent-fg: #1d4ed8;
+  --accent: #1d4ed8; --accent-hover: #1e40af; --on-accent: #ffffff; --ring: #1d4ed8;
+  --ok: #15803d; --ok-bg: #f0fdf4; --on-ok: #ffffff; --err: #b91c1c; --err-bg: #fef2f2; --warn: #92400e; --warn-bg: #fffbeb;
+  --outline-fill: rgba(29,78,216,.08);
+  --shadow: 0 12px 32px rgba(28,25,23,.18), 0 2px 6px rgba(28,25,23,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --border: #44403c;
+    --hover: #292524; --btn: #292524; --sel-bg: #172554; --sel-border: #1e40af; --accent-fg: #60a5fa;
+    --accent: #1d4ed8; --accent-hover: #2563eb; --ring: #60a5fa;
+    --ok: #4ade80; --ok-bg: #052e16; --on-ok: #052e16; --err: #fca5a5; --err-bg: #450a0a; --warn: #fcd34d; --warn-bg: #422006;
+    --shadow: 0 12px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4);
+  }
+}
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
 .panel {
-  --bg: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --border: #d6d3d1;
-  --hover: #f5f5f4; --btn: #fafaf9; --sel-bg: #eff6ff; --sel-border: #93c5fd; --tick: #1d4ed8;
-  --accent: #1d4ed8; --accent-hover: #1e40af; --on-accent: #ffffff; --ring: #1d4ed8;
-  --ok: #15803d; --ok-bg: #f0fdf4; --err: #b91c1c; --err-bg: #fef2f2; --warn: #92400e; --warn-bg: #fffbeb;
-  --shadow: 0 12px 32px rgba(28,25,23,.18), 0 2px 6px rgba(28,25,23,.08);
-  color-scheme: light;
-  position: fixed; top: 16px; right: 16px; width: 360px; max-height: calc(100vh - 32px);
+  color-scheme: light dark; /* native checkboxes and scrollbars follow the same preference as the tokens */
+  position: fixed; top: 16px; right: 16px; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 12px;
   box-shadow: var(--shadow); z-index: 2147483647;
   font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-}
-@media (prefers-color-scheme: dark) {
-  .panel {
-    --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --border: #44403c;
-    --hover: #292524; --btn: #292524; --sel-bg: #172554; --sel-border: #1e40af; --tick: #60a5fa;
-    --accent: #1d4ed8; --accent-hover: #2563eb; --ring: #60a5fa;
-    --ok: #4ade80; --ok-bg: #052e16; --err: #fca5a5; --err-bg: #450a0a; --warn: #fcd34d; --warn-bg: #422006;
-    --shadow: 0 12px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4);
-    color-scheme: dark;
-  }
 }
 .panel[data-side="left"] { right: auto; left: 16px; }
 .panel ::selection { background: var(--sel-bg); color: var(--fg); }
@@ -114,16 +118,16 @@ p, .status { text-wrap: pretty; }
 .panel.collapsed .body, .panel.collapsed .foot { display: none; }
 .panel.collapsed .head { border-bottom: 0; }
 
-.body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 4px; }
+.body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 12px 4px; }
 .hint { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
-ul.tables { list-style: none; margin: 0 0 10px; padding: 0; max-height: 196px; overflow: auto; }
+ul.tables { list-style: none; margin: 0 0 10px; padding: 0; max-height: 196px; overflow: auto; overscroll-behavior: contain; }
 .item { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; padding: 7px 8px;
   border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; font-size: 13px; }
 li + li .item { margin-top: 2px; }
 .item:hover { background: var(--hover); }
 .item:focus-visible, .mv:focus-visible, .pvwrap:focus-visible { outline-offset: -2px; } /* inside scrolling lists, an outer ring is clipped */
 .item[aria-current="true"] { background: var(--sel-bg); border-color: var(--sel-border); }
-.item .tick { width: 16px; height: 16px; margin-top: 1px; color: var(--tick); visibility: hidden; }
+.item .tick { width: 16px; height: 16px; margin-top: 1px; color: var(--accent-fg); visibility: hidden; }
 .item[aria-current="true"] .tick { visibility: visible; }
 .item .name { flex: 1; min-width: 0; }
 .item[aria-current="true"] .name { font-weight: 600; }
@@ -139,7 +143,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px;
 .preview:has(details.cols[open]) .pvhead { position: sticky; top: -10px; z-index: 1; margin-top: -10px; padding-top: 10px; padding-bottom: 6px; }
 .preview:has(details.cols[open]) .pvwrap { max-height: 112px; }
 .pmeta { color: var(--muted); font-size: 12px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-.pvwrap { overflow: auto; max-height: 176px; border: 1px solid var(--line); border-radius: 8px; }
+.pvwrap { overflow: auto; overscroll-behavior: contain; max-height: 176px; border: 1px solid var(--line); border-radius: 8px; }
 .pvwrap.more { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
   mask-image: linear-gradient(to right, #000 82%, transparent); }
 table.pv { border-collapse: collapse; font-size: 12px; width: max-content; min-width: 100%; font-variant-numeric: tabular-nums; }
@@ -155,13 +159,12 @@ table.pv { border-collapse: collapse; font-size: 12px; width: max-content; min-w
 
 details.cols { margin: 8px 0 6px; font-size: 12px; }
 details.cols summary { cursor: pointer; padding: 4px 0; font-weight: 600; }
-.coltools { display: flex; align-items: center; gap: 12px; margin: 2px 0 4px; }
+.coltools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 2px 0 4px; }
 .keyhint { margin-left: auto; color: var(--muted); }
-.link { background: none; border: 0; padding: 2px 0; color: var(--accent); cursor: pointer; font-size: 12px;
+.link { background: none; border: 0; padding: 2px 0; color: var(--accent-fg); cursor: pointer; font-size: 12px;
   text-decoration: underline; text-underline-offset: 2px; }
 .link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
-@media (prefers-color-scheme: dark) { .link:not(:disabled) { color: var(--ring); } }
-ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; }
+ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; overscroll-behavior: contain; }
 .col { display: flex; align-items: center; gap: 4px; padding: 2px 0; border-radius: 6px; }
 .col.dragover { background: var(--sel-bg); }
 .col .grip { width: 20px; height: 24px; display: grid; place-items: center; color: var(--muted); cursor: grab; }
@@ -181,9 +184,8 @@ ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflo
   border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
-.btn.primary.done { background: var(--ok); border-color: var(--ok); color: var(--on-accent); }
-@media (prefers-color-scheme: dark) { .btn.primary.done { color: #052e16; } }
-.btn.recent::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tick); }
+.btn.primary.done { background: var(--ok); border-color: var(--ok); color: var(--on-ok); }
+.btn.recent::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fg); }
 .btn:disabled { opacity: .45; cursor: default; }
 .sub { margin: 4px 0 6px; color: var(--muted); font-size: 12px; }
 @media (max-height: 640px) { .foot { padding: 8px 12px; } .sub { display: none; } .trust { margin-top: 6px; } }
@@ -200,7 +202,7 @@ ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflo
 .trust { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.box { position: fixed; pointer-events: none; border: 2px solid #1d4ed8; background: rgba(29,78,216,.08);
+.box { position: fixed; pointer-events: none; border: 2px solid var(--accent); background: var(--outline-fill);
   border-radius: 4px; z-index: 2147483646; display: none; }
 `;
 
@@ -217,7 +219,7 @@ async function defaultCopy(text: string): Promise<void> {
     ta.select();
     const ok = document.execCommand("copy");
     ta.remove();
-    if (!ok) throw new Error("Clipboard blocked on this page");
+    if (!ok) throw new ClipboardBlocked("Clipboard blocked on this page");
   }
 }
 
@@ -310,7 +312,7 @@ const ACTIONS: ActionSpec[] = [
   { id: "csv", label: "CSV", name: "Copy as CSV", done: "Copied", title: "Copy as comma-separated values", download: false },
   { id: "markdown", label: "Markdown", name: "Copy as Markdown", done: "Copied", title: "Copy as a Markdown table, for docs, READMEs and chats", download: false },
   { id: "html", label: "HTML", name: "Copy as HTML", done: "Copied", title: "Copy as an HTML table", download: false },
-  { id: "xlsx-download", label: "Excel (.xlsx)", name: "Download Excel file", done: "Sent", title: "Download an Excel file with real numbers", download: true },
+  { id: "xlsx-download", label: "Excel (.xlsx)", name: "Download Excel (.xlsx) file", done: "Sent", title: "Download an Excel file with real numbers", download: true },
   { id: "csv-download", label: "CSV", name: "Download CSV file", done: "Sent", title: "Download a CSV file (UTF-8, opens cleanly in Excel)", download: true },
 ];
 const spec = (id: Action) => ACTIONS.find((a) => a.id === id)!;
@@ -379,8 +381,8 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   const colsDetails = el("details", { class: "cols" });
   const colsSummary = el("summary");
   const colTools = el("div", { class: "coltools" });
-  const allBtn = el("button", { class: "link", type: "button" }, "All");
-  const noneBtn = el("button", { class: "link", type: "button" }, "None");
+  const allBtn = el("button", { class: "link", type: "button" }, "Select all");
+  const noneBtn = el("button", { class: "link", type: "button" }, "Select none");
   const resetBtn = el("button", { class: "link", type: "button" }, "Reset order");
   colTools.append(allBtn, noneBtn, resetBtn, el("span", { class: "keyhint" }, "Alt+Up/Down moves a column"));
   const colsList = el("ol", { class: "collist", "aria-label": "Columns to export. Alt+Up and Alt+Down move a column." });
@@ -432,6 +434,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   let liveTurn = 0;
   let liveReady = false;
   let pendingAnnounce: string | null = null;
+  let noColumnsHint = false; // the status line is showing "Pick at least one column"
   const feedbackTimers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
 
   // Column plans survive switching tables and reopening the panel on this page (not stored).
@@ -454,6 +457,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   }, LIVE_READY_MS);
 
   const setStatus = (msg: string, kind: "info" | "ok" | "warn" | "error" = "info") => {
+    noColumnsHint = false;
     status.dataset.kind = kind;
     status.replaceChildren();
     if (!msg) return;
@@ -567,12 +571,13 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     if (selected >= 0) plans.set(planKey(), p);
   };
 
-  const columnRow = (src: number, pos: number, label: string): HTMLLIElement => {
+  /** `label` is the short name shown in the row; `full` is the whole header, in its tooltip. */
+  const columnRow = (src: number, pos: number, label: string, full: string): HTMLLIElement => {
     const on = plan.include[src];
     const li = el("li", { class: on ? "col" : "col off", "data-col": String(src) });
     const grip = el("span", { class: "grip", title: "Drag to reorder", draggable: "true" });
     grip.append(icon("grip"));
-    const lab = el("label", { title: label });
+    const lab = el("label", { title: full });
     const cb = el("input", { type: "checkbox", "data-col": String(src) }) as HTMLInputElement;
     cb.checked = on;
     cb.addEventListener("change", () => {
@@ -663,7 +668,8 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
         const tr = el("tr");
         row.forEach((v, c) => {
           const attrs: Record<string, string> = numeric[c] ? { class: "num" } : {};
-          if (v.length > 60) attrs.title = v.slice(0, 500);
+          // Cells clip at 168px (about 25 characters), so anything longer gets its full text on hover.
+          if (v.length > 20) attrs.title = v.slice(0, 500);
           const cell = el(r === 0 ? "th" : "td", attrs);
           cell.textContent = v.length > 60 ? `${v.slice(0, 59)}…` : v;
           tr.append(cell);
@@ -696,14 +702,19 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     });
 
     const labels = columnLabels(b);
+    const fullLabels = columnLabels(b, Infinity);
     colsSummary.textContent = `Columns · ${cols} of ${plan.order.length}`;
     resetBtn.hidden = plan.order.every((src, i) => src === i);
     allBtn.disabled = plan.include.every(Boolean);
     noneBtn.disabled = !plan.include.some(Boolean);
-    colsList.replaceChildren(...plan.order.map((src, pos) => columnRow(src, pos, labels[src])));
+    colsList.replaceChildren(...plan.order.map((src, pos) => columnRow(src, pos, labels[src], fullLabels[src])));
     setEnabled(cols > 0);
-    if (cols === 0) setStatus("Pick at least one column to export.");
-    else if (status.dataset.kind !== "error" && status.textContent?.startsWith("Pick")) setStatus("");
+    if (cols === 0) {
+      setStatus("Pick at least one column to export.");
+      noColumnsHint = true;
+    } else if (noColumnsHint) {
+      setStatus("");
+    }
   };
 
   let lastAction: Action | undefined;
@@ -743,12 +754,16 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     const pageDialog = document.querySelector("dialog[open], [aria-modal='true']");
     if (e.composedPath().includes(host) || (pageIdle && !pageDialog)) api.destroy();
   };
+  /** Puts a dragged panel at (left, top), kept 8px inside the window with its footer on screen. */
+  const placeAt = (left: number, top: number, width = panel.getBoundingClientRect().width) => {
+    const x = Math.max(8, Math.min(window.innerWidth - width - 8, left));
+    const y = Math.max(8, Math.min(window.innerHeight - 120, top));
+    Object.assign(panel.style, { left: `${x}px`, top: `${y}px`, right: "auto", maxHeight: `${window.innerHeight - y - 8}px` });
+  };
   const clampPanel = () => {
     if (!dragged) return;
     const r = panel.getBoundingClientRect();
-    const left = Math.max(8, Math.min(window.innerWidth - r.width - 8, r.left));
-    const top = Math.max(8, Math.min(window.innerHeight - 120, r.top));
-    Object.assign(panel.style, { left: `${left}px`, top: `${top}px`, maxHeight: `${window.innerHeight - top - 8}px` });
+    placeAt(r.left, r.top, r.width);
   };
   const onViewport = () => placeBox();
   const onResize = () => {
@@ -769,17 +784,18 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     head.classList.add("dragging");
     const onMove = (ev: PointerEvent) => {
       dragged = true;
-      const left = Math.max(8, Math.min(window.innerWidth - r.width - 8, ev.clientX - dx));
-      const top = Math.max(8, Math.min(window.innerHeight - 120, ev.clientY - dy));
-      Object.assign(panel.style, { left: `${left}px`, top: `${top}px`, right: "auto", maxHeight: `${window.innerHeight - top - 8}px` });
+      placeAt(ev.clientX - dx, ev.clientY - dy, r.width);
     };
+    // pointercancel too: alt-tab or a touch gesture mid-drag must not leave the panel stuck to the pointer.
     const onUp = () => {
       head.classList.remove("dragging");
       head.removeEventListener("pointermove", onMove);
       head.removeEventListener("pointerup", onUp);
+      head.removeEventListener("pointercancel", onUp);
     };
     head.addEventListener("pointermove", onMove);
     head.addEventListener("pointerup", onUp);
+    head.addEventListener("pointercancel", onUp);
   });
   head.addEventListener("dblclick", (e) => {
     if ((e.target as Element).closest("button")) return;
@@ -806,7 +822,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
     const msg = err instanceof Error ? err.message : String(err);
     if (err instanceof ExportError) {
       setStatus(msg, "error"); // written for the user: shown as is
-    } else if (/clipboard/i.test(msg)) {
+    } else if (err instanceof ClipboardBlocked) {
       setStatus("This page blocks copying. Use Download Excel or Download CSV instead.", "error");
       buttons.get("xlsx-download")?.focus();
     } else if (spec(action).download) {
@@ -829,9 +845,13 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
       setRoving(index);
       const c = candidates[index];
       const target = c.el;
-      // Only scroll if the table is off screen, and never jump the page to the top.
+      // Only scroll if the table is off screen, never jump the page to the top, and don't glide
+      // the page for people who asked their system for reduced motion.
       const r = target.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) target.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      if (r.bottom < 0 || r.top > window.innerHeight) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+      }
       highlight(target);
       setStatus("");
       announce(`${c.label} selected. ${rowsText(c.rows)}.${paging[index].paged ? " Looks like one page of a paged table." : ""}`);
@@ -839,11 +859,11 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
         // Big table: paint a "Reading…" state before the synchronous read.
         setEnabled(false);
         setStatus(`Reading ${(c.rows - 1).toLocaleString("en")} rows…`);
-        setTimeout(() => {
+        void nextFrame().then(() => {
           render();
           setStatus("");
           placePanel();
-        }, 16);
+        });
         return;
       }
       render();

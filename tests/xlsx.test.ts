@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { strFromU8, unzipSync } from "fflate";
-import { columnName, decimalForLang, inferDecimal, parseNumber, safeSheetName, toXLSX } from "../src/core/xlsx";
+import { columnDecimals, columnName, decimalForLang, inferDecimal, parseNumber, safeSheetName, toXLSX } from "../src/core/xlsx";
+import { ExportError } from "../src/core/errors";
 
 const parts = (bytes: Uint8Array) => {
   const files = unzipSync(bytes);
@@ -219,4 +220,29 @@ describe("toXLSX", () => {
     expect(cells.L10001.type).toBe("n");
     expect(ms).toBeLessThan(3000);
   });
+});
+
+// Chrome throws a RangeError once Math.max(...rows) passes about 125k arguments; Bun only past ~1M.
+// These pin the loop-based width so "No row limit" holds for huge tables.
+describe("huge tables", () => {
+  test("a 200,000-row table exports to a real .xlsx", () => {
+    const m = [["id", "value"], ...Array.from({ length: 200_000 }, (_, i) => [`r${i}`, String(i)])];
+    const files = unzipSync(toXLSX(m));
+    const sheet = strFromU8(files["xl/worksheets/sheet1.xml"]);
+    expect(sheet).toContain('<row r="200001">');
+    expect(sheet).toContain('<dimension ref="A1:B200001"/>');
+  });
+
+  test("past Excel's row limit it says so instead of crashing", () => {
+    const row = ["a"];
+    const m = new Array<string[]>(1_048_577).fill(row);
+    expect(() => toXLSX(m)).toThrow(ExportError);
+  });
+});
+
+test("columnDecimals decides each column from its body values", () => {
+  const m = [["Price", "Code", "Rate"], ["1.234,50", "007", "3.5"], ["99,9", "123", "2.25"]];
+  expect(columnDecimals(m, 1, ".")).toEqual([",", ".", "."]);
+  expect(columnDecimals([["1,420"]], 0, ",")).toEqual([","]);
+  expect(columnDecimals([], 1, ".")).toEqual([]);
 });

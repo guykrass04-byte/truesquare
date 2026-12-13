@@ -6,7 +6,7 @@
 // Strings are always written as strings, never formulas, so a page cannot plant "=CMD()" here.
 import { strToU8, zipSync } from "fflate";
 import { ExportError } from "./errors";
-import type { Matrix } from "./extract";
+import { widthOf, type Matrix } from "./extract";
 
 export type Decimal = "." | ",";
 
@@ -69,6 +69,18 @@ export function inferDecimal(values: string[], hint: Decimal = "."): Decimal | n
   if (dot) return ".";
   if (comma) return ",";
   return hint;
+}
+
+/** One decimal separator per column, decided from that column's body values (below the header rows). */
+export function columnDecimals(m: Matrix, headerRows: number, hint: Decimal): (Decimal | null)[] {
+  const decimals: (Decimal | null)[] = [];
+  const width = widthOf(m);
+  for (let c = 0; c < width; c++) {
+    const col: string[] = [];
+    for (let r = headerRows; r < m.length; r++) if (m[r][c]) col.push(m[r][c]);
+    decimals.push(inferDecimal(col, hint));
+  }
+  return decimals;
 }
 
 /** Parses displayed text as a number, or returns null to keep it as text. */
@@ -209,19 +221,11 @@ const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 export function toXLSX(m: Matrix, opts: XlsxOptions = {}): Uint8Array {
   const headerRows = Math.max(0, opts.headerRows ?? 1);
-  const width = Math.max(1, ...m.map((r) => r.length));
+  const width = Math.max(1, widthOf(m));
   if (m.length > MAX_ROWS) throw new ExportError(`Excel holds at most ${MAX_ROWS.toLocaleString("en")} rows. Use CSV for this table.`);
   if (width > MAX_COLS) throw new ExportError(`Excel holds at most ${MAX_COLS.toLocaleString("en")} columns. Use CSV for this table.`);
 
-  // One decimal separator per column, decided from that column's body values.
-  const decimals: (Decimal | null)[] = [];
-  if (opts.numbers !== false) {
-    for (let c = 0; c < width; c++) {
-      const col: string[] = [];
-      for (let r = headerRows; r < m.length; r++) if (m[r][c]) col.push(m[r][c]);
-      decimals.push(inferDecimal(col, opts.decimalHint ?? "."));
-    }
-  }
+  const decimals = opts.numbers === false ? [] : columnDecimals(m, headerRows, opts.decimalHint ?? ".");
 
   // Styles: 0 = default, 1 = bold header, then one per number format actually used.
   const styleOf = new Map<string, number>();

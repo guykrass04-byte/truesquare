@@ -55,3 +55,10 @@ describe("toHTML", () => {
 test("serialise csv guards formulas by default", () => {
   expect(serialise([["=1+1"]], "csv")).toBe("'=1+1");
 });
+
+test("toMarkdown handles more rows than Chrome allows as call arguments", () => {
+  const m = new Array<string[]>(1_100_000).fill(["a"]);
+  const md = toMarkdown(m);
+  expect(md.startsWith("| a |\n| --- |\n| a |")).toBe(true);
+  expect(md.split("\n").length).toBe(1_100_001);
+});

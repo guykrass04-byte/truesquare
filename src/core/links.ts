@@ -4,7 +4,7 @@
 //   HTML                real <a href> (http, https and mailto only)
 //   CSV, TSV, .xlsx     the text stays in its column and the URLs go in a new "<header> URL" column
 //                       right after it, so spreadsheet cells never hold Markdown syntax.
-import type { Matrix } from "./extract";
+import { widthOf, type Matrix } from "./extract";
 
 // A fresh regex per call: a shared /g regex carries lastIndex from one call into the next
 // (matchAll even copies it), which silently skips matches.
@@ -22,7 +22,7 @@ export const linkUrls = (v: string): string[] => Array.from(v.matchAll(link()), 
 /** Splits each column that holds links into a text column and a URL column. */
 export function splitLinks(m: Matrix, headerRows = 1): Matrix {
   if (m.length === 0) return m;
-  const width = m.reduce((w, r) => Math.max(w, r.length), 0);
+  const width = widthOf(m);
   const linked: boolean[] = [];
   for (let c = 0; c < width; c++) linked[c] = m.some((row, r) => r >= headerRows && hasLink(row[c] ?? ""));
   if (!linked.some(Boolean)) return m.map((row) => row.map(linkText));

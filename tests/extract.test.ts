@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { cellText, dropEmpty, htmlTableToMatrix, pickColumns, rectangular, ariaGridToMatrix, repeatedToMatrix } from "../src/core/extract";
+import { cellText, dropEmpty, htmlTableToMatrix, rectangular, ariaGridToMatrix, repeatedToMatrix } from "../src/core/extract";
 
 const html = (s: string) => {
   document.body.innerHTML = s;
@@ -112,5 +112,4 @@ describe("matrix helpers", () => {
   test("dropEmpty removes blank rows and columns", () =>
     expect(dropEmpty([["a", "", "b"], ["", "", ""], ["c", "", "d"]])).toEqual([["a", "b"], ["c", "d"]]));
   test("dropEmpty on an all-blank matrix", () => expect(dropEmpty([["", ""]])).toEqual([]));
-  test("pickColumns reorders and drops", () => expect(pickColumns([["a", "b", "c"]], [2, 0])).toEqual([["c", "a"]]));
 });

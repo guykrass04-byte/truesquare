@@ -70,3 +70,10 @@ describe("findTables", () => {
     expect(ms).toBeLessThan(15_000); // happy-dom is far slower than Chrome; this is a smoke bound
   });
 });
+
+test("aria-labelledby with several ids names the table from all of them", () => {
+  document.body.innerHTML = `
+    <h2 id="t">Population</h2><p id="s">by region</p>
+    <table aria-labelledby="t s"><tr><th>Region</th><th>People</th></tr><tr><td>North</td><td>10</td></tr></table>`;
+  expect(findTables(document)[0].label).toBe("Table 1: Population by region");
+});

@@ -131,9 +131,13 @@ export function repeatedToMatrix(root: Element, opts: ExtractOptions = {}): Matr
   );
 }
 
+/** Length of the longest row. A loop, never Math.max(...rows): spreading one argument per row
+ *  throws a RangeError in Chrome past roughly 125k rows. */
+export const widthOf = (m: Matrix): number => m.reduce((w, row) => Math.max(w, row.length), 0);
+
 /** Pads ragged rows so every row has the same width. */
 export function rectangular(m: Matrix): Matrix {
-  const width = m.reduce((w, row) => Math.max(w, row.length), 0);
+  const width = widthOf(m);
   return m.map((row) => (row.length === width ? row : [...row, ...Array(width - row.length).fill("")]));
 }
 
@@ -143,9 +147,4 @@ export function dropEmpty(m: Matrix): Matrix {
   if (rows.length === 0) return [];
   const keep = rows[0].map((_, c) => rows.some((row) => row[c] !== ""));
   return rows.map((row) => row.filter((_, c) => keep[c]));
-}
-
-/** Keeps only the given column indexes, in the given order (column picker). */
-export function pickColumns(m: Matrix, cols: number[]): Matrix {
-  return m.map((row) => cols.map((c) => row[c] ?? ""));
 }

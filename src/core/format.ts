@@ -1,5 +1,5 @@
 // Serialises a matrix to CSV, TSV, Markdown and HTML. Pure functions, no DOM.
-import type { Matrix } from "./extract";
+import { widthOf, type Matrix } from "./extract";
 import { cellHtml } from "./links";
 
 export interface CsvOptions {
@@ -42,7 +42,7 @@ export function toTSV(m: Matrix): string {
 export function toMarkdown(m: Matrix): string {
   if (m.length === 0) return "";
   const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
-  const width = Math.max(1, ...m.map((r) => r.length));
+  const width = Math.max(1, widthOf(m));
   const line = (row: string[]) => `| ${Array.from({ length: width }, (_, i) => esc(row[i] ?? "")).join(" | ")} |`;
   const [head, ...rest] = m;
   return [line(head), `| ${Array(width).fill("---").join(" | ")} |`, ...rest.map(line)].join("\n");

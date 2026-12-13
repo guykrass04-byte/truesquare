@@ -6,7 +6,7 @@
 // with certainty is rewritten without thousands separators and with the reader's decimal mark.
 // Ambiguous columns, codes, dates and everything else are left exactly as displayed.
 import type { Matrix } from "./extract";
-import { inferDecimal, parseNumber, type Decimal } from "./xlsx";
+import { columnDecimals, parseNumber, type Decimal } from "./xlsx";
 
 export interface LocaliseOptions {
   /** Decimal mark the page most likely uses when a column gives no evidence (from <html lang>). */
@@ -43,13 +43,7 @@ function render(raw: string, decimal: Decimal, reader: Decimal): string | null {
 export function localiseNumbers(m: Matrix, opts: LocaliseOptions = {}): Matrix {
   const headerRows = Math.max(0, opts.headerRows ?? 1);
   const reader = opts.readerDecimal ?? ".";
-  const width = m.reduce((w, r) => Math.max(w, r.length), 0);
-  const decimals: (Decimal | null)[] = [];
-  for (let c = 0; c < width; c++) {
-    const col: string[] = [];
-    for (let r = headerRows; r < m.length; r++) if (m[r][c]) col.push(m[r][c]);
-    decimals.push(inferDecimal(col, opts.pageDecimal ?? "."));
-  }
+  const decimals = columnDecimals(m, headerRows, opts.pageDecimal ?? ".");
   return m.map((row, r) =>
     r < headerRows
       ? row

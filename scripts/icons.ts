@@ -10,8 +10,6 @@ import { Resvg } from "@resvg/resvg-js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { largeArt, smallArt } from "../src/ui/mark";
 
-export { BLUE, largeArt, smallArt } from "../src/ui/mark";
-
 const svg = (size: number, viewBox: string, body: string, crisp = false) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}"${crisp ? ' shape-rendering="crispEdges"' : ""}>${body}</svg>`;
 

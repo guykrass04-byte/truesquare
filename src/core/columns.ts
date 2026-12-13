@@ -1,5 +1,7 @@
 // Column picker model: which columns to export, and in what order. Pure functions, no DOM.
-import type { Matrix } from "./extract";
+import { widthOf, type Matrix } from "./extract";
+
+export { widthOf };
 
 export interface ColumnPlan {
   /** Source column indices in export order (every column, included or not). */
@@ -7,8 +9,6 @@ export interface ColumnPlan {
   /** include[sourceIndex] is false when the user dropped that column. */
   include: boolean[];
 }
-
-export const widthOf = (m: Matrix): number => m.reduce((w, r) => Math.max(w, r.length), 0);
 
 export function defaultPlan(width: number): ColumnPlan {
   return { order: Array.from({ length: width }, (_, i) => i), include: Array(width).fill(true) };

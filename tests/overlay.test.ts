@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { strFromU8, unzipSync } from "fflate";
 import { fileNameFor, mountOverlay, rowsText, XLSX_MIME, type Prefs, type PrefsStore } from "../src/ui/overlay";
+import { ClipboardBlocked } from "../src/core/errors";
 
 beforeEach(() => {
   document.body.innerHTML = "";
@@ -156,7 +157,7 @@ describe("export feedback", () => {
     people();
     const o = mountOverlay({
       copy: async () => {
-        throw new Error("Clipboard blocked on this page");
+        throw new ClipboardBlocked("Clipboard blocked on this page");
       },
     });
     btn(o, "tsv").click();
@@ -333,7 +334,7 @@ describe("preview and column picker", () => {
     o.destroy();
   });
 
-  test("All and None (F15); none left disables exports and says why", async () => {
+  test("Select all and Select none (F15); none left disables exports and says why", async () => {
     people();
     const o = mountOverlay({ copy: async () => {} });
     const [all, none] = $$<HTMLButtonElement>(o, ".coltools button");
@@ -534,7 +535,7 @@ describe("round 2 fixes", () => {
     people();
     const o = mountOverlay({ copy: async () => {} });
     const names = $$(o, "button[data-format]").map((b) => b.getAttribute("aria-label"));
-    expect(names).toEqual(["Copy for Excel / Sheets", "Copy as CSV", "Copy as Markdown", "Copy as HTML", "Download Excel file", "Download CSV file"]);
+    expect(names).toEqual(["Copy for Excel / Sheets", "Copy as CSV", "Copy as Markdown", "Copy as HTML", "Download Excel (.xlsx) file", "Download CSV file"]);
     expect(new Set(names).size).toBe(names.length);
     o.destroy();
   });
@@ -614,4 +615,82 @@ describe("round 2 fixes", () => {
 test("fileNameFor strips characters Windows refuses", () => {
   expect(fileNameFor('a<b>:"c"/d\\e|f?g*', "csv")).toBe("a b c d e f g.csv");
   expect(fileNameFor("   ", "csv")).toBe("table.csv");
+});
+
+describe("audit fixes (2026-12-14)", () => {
+  const longCells = () => {
+    document.body.innerHTML = `<table>
+      <tr><th>Facility name as registered with the regional health board</th><th>Beds</th></tr>
+      <tr><td>Wellington Regional Hospital</td><td>12</td></tr>
+      <tr><td>Hutt</td><td>4</td></tr>
+    </table>`;
+  };
+
+  test("preview cells that can clip carry their full text as a tooltip", () => {
+    longCells();
+    const o = mountOverlay({ copy: async () => {} });
+    const cells = $$(o, "table.pv td");
+    expect(cells[0].title).toBe("Wellington Regional Hospital");
+    expect(cells[2].title).toBe(""); // "Hutt" never clips
+    o.destroy();
+  });
+
+  test("a shortened column name keeps the whole header in its tooltip", () => {
+    longCells();
+    const o = mountOverlay({ copy: async () => {} });
+    const label = $<HTMLLabelElement>(o, '.col[data-col="0"] label')!;
+    expect(label.textContent).toEndWith("…");
+    expect(label.title).toBe("Facility name as registered with the regional health board");
+    o.destroy();
+  });
+
+  test("column bulk buttons start with a verb", () => {
+    people();
+    const o = mountOverlay({ copy: async () => {} });
+    expect($$(o, ".coltools button").map((b) => b.textContent)).toEqual(["Select all", "Select none", "Reset order"]);
+    o.destroy();
+  });
+
+  test("picking an off-screen table scrolls instantly under reduced motion, smoothly otherwise", () => {
+    const realMatchMedia = window.matchMedia;
+    try {
+      for (const reduce of [true, false]) {
+        twoTables();
+        const o = mountOverlay({ copy: async () => {} });
+        const target = o.candidates[1].el as HTMLElement;
+        let behavior: ScrollBehavior | undefined;
+        // Pretend the table sits far below the fold (happy-dom has no layout).
+        target.getBoundingClientRect = () => ({ top: 5000, bottom: 5100, left: 0, right: 100, width: 100, height: 100, x: 0, y: 5000, toJSON() {} }) as DOMRect;
+        target.scrollIntoView = (opts?: boolean | ScrollIntoViewOptions) => {
+          behavior = (opts as ScrollIntoViewOptions).behavior;
+        };
+        window.matchMedia = ((q: string) => ({ matches: reduce && q.includes("reduce") })) as typeof window.matchMedia;
+        o.select(1);
+        expect(behavior).toBe(reduce ? "auto" : "smooth");
+        o.destroy();
+      }
+    } finally {
+      window.matchMedia = realMatchMedia;
+    }
+  });
+
+  test("a cancelled pointer ends a panel drag", () => {
+    people();
+    const o = mountOverlay({ copy: async () => {} });
+    const head = $(o, ".head")!;
+    head.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 900, clientY: 30, bubbles: true }));
+    expect(head.classList.contains("dragging")).toBe(true);
+    head.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+    expect(head.classList.contains("dragging")).toBe(false);
+    o.destroy();
+  });
+
+  test("the panel fits narrow windows and keeps its scrolling to itself", () => {
+    people();
+    const o = mountOverlay({ copy: async () => {} });
+    const css = $(o, "style")!.textContent!;
+    expect(css).toContain("width: min(360px, calc(100vw - 32px))");
+    expect(css.match(/overscroll-behavior: contain/g)?.length).toBe(4); // body, table list, preview, column list
+    o.destroy();
+  });
 });
