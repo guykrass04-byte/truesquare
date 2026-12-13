@@ -21,8 +21,9 @@ test("the built content script mounts the panel with intact text when injected",
   document.body.innerHTML = `<table><tr><th>Name</th><th>Note</th></tr><tr><td>Ann</td><td>${"x".repeat(80)}</td></tr></table>`;
   new Function(content)(); // what chrome.scripting.executeScript({ files: ["content.js"] }) does
   const root = document.getElementById("truesquare-host")!.shadowRoot!;
-  expect(root.querySelector(".hint")?.textContent).toBe("1. Pick a table  ·  2. Check the preview  ·  3. Copy or download");
-  expect(root.querySelector(".pmeta")?.textContent).toBe("Preview · 2 rows × 2 cols");
+  expect(root.querySelector(".trust")?.textContent).toBe("Free · No row limit · Nothing leaves this page");
+  expect(root.querySelector(".pmeta")?.textContent).toBe("1 row + header · 2 columns");
+  expect(root.querySelector(".brand svg")).not.toBeNull();
   expect(root.querySelector("table.pv td:last-child")?.textContent).toBe(`${"x".repeat(59)}…`);
   new Function(content)(); // clicking the icon again closes it
   expect(document.getElementById("truesquare-host")).toBeNull();

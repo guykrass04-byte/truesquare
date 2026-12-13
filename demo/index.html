@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countries by population (demo page for TrueSquare)</title>
+<style>
+  body { margin: 0; font: 15px/1.5 Georgia, "Times New Roman", serif; color: #202122; background: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-weight: 400; font-size: 28px; border-bottom: 1px solid #a2a9b1; margin: 0 0 12px; }
+  p { margin: 0 0 16px; }
+  table { border-collapse: collapse; margin: 16px 0 28px; font: 14px/1.4 system-ui, sans-serif; }
+  th, td { border: 1px solid #a2a9b1; padding: 6px 10px; }
+  th { background: #eaecf0; text-align: center; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+  a { color: #3366cc; text-decoration: none; }
+  sup { font-size: 11px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>List of countries by population</h1>
+  <p>This demo page mirrors a typical reference table: thousands separators, percentages, dates, links and footnote markers. TrueSquare opens on the right exactly as it does after clicking the toolbar icon.</p>
+  <table id="population">
+    <caption>Countries and territories by total population</caption>
+    <thead>
+      <tr><th>Rank</th><th>Location</th><th>Population</th><th>% of world</th><th>Date</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td><a href="#">World</a></td><td class="n">8,232,000,000</td><td class="n">100%</td><td>13 Jun 2025</td><td>UN projection<sup>[1]</sup></td></tr>
+      <tr><td>1</td><td><a href="#">India</a></td><td class="n">1,429,404,000</td><td class="n">17.3%</td><td>1 Jul 2026</td><td>Official projection<sup>[4]</sup></td></tr>
+      <tr><td>2</td><td><a href="#">China</a></td><td class="n">1,404,890,000</td><td class="n">17.0%</td><td>31 Dec 2025</td><td>Official estimate<sup>[5]</sup></td></tr>
+      <tr><td>3</td><td><a href="#">United States</a></td><td class="n">341,784,857</td><td class="n">4.1%</td><td>1 Jul 2025</td><td>Official estimate<sup>[6]</sup></td></tr>
+      <tr><td>4</td><td><a href="#">Indonesia</a></td><td class="n">290,125,073</td><td class="n">3.5%</td><td>30 Jun 2026</td><td>National annual projection<sup>[7]</sup></td></tr>
+      <tr><td>5</td><td><a href="#">Pakistan</a></td><td class="n">241,499,431</td><td class="n">2.9%</td><td>1 Mar 2023</td><td>2023 census result<sup>[8]</sup></td></tr>
+      <tr><td>6</td><td><a href="#">Nigeria</a></td><td class="n">223,800,000</td><td class="n">2.7%</td><td>1 Jul 2023</td><td>Official projection<sup>[9]</sup></td></tr>
+      <tr><td>7</td><td><a href="#">Brazil</a></td><td class="n">214,211,951</td><td class="n">2.6%</td><td>1 Jul 2026</td><td>Official estimate<sup>[10]</sup></td></tr>
+      <tr><td>8</td><td><a href="#">Bangladesh</a></td><td class="n">169,828,911</td><td class="n">2.0%</td><td>14 Jun 2022</td><td>2022 census result<sup>[11]</sup></td></tr>
+      <tr><td>9</td><td><a href="#">Russia</a></td><td class="n">146,028,325</td><td class="n">1.8%</td><td>1 Jan 2025</td><td>Official estimate<sup>[13]</sup></td></tr>
+    </tbody>
+  </table>
+  <table id="regions">
+    <caption>Population by region</caption>
+    <tr><th>Region</th><th>Population</th><th>Share</th></tr>
+    <tr><td>Asia</td><td class="n">4,830,000,000</td><td class="n">58.7%</td></tr>
+    <tr><td>Africa</td><td class="n">1,550,000,000</td><td class="n">18.8%</td></tr>
+    <tr><td>Europe</td><td class="n">745,000,000</td><td class="n">9.1%</td></tr>
+  </table>
+</main>
+<!-- The exact bundle Chrome injects, so the demo always shows the current build. -->
+<script src="../dist/content.js"></script>
+<script>
+  window.__trueSquare && window.__trueSquare.select(0);
+  // ?cols opens the column picker, for reviewing that state.
+  if (location.search.includes("cols")) document.getElementById("truesquare-host").shadowRoot.querySelector("details.cols").open = true;
+</script>
+</body>
+</html>

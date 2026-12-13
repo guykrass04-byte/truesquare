@@ -4,7 +4,22 @@
   "short_name": "TrueSquare",
   "version": "0.1.0",
   "description": "Copy any web table to CSV, Excel or Markdown. Free, no row limits, no account, no tracking. Runs only when you click it.",
-  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "TrueSquare: copy a table on this page" }
+  "action": {
+    "default_title": "TrueSquare: copy a table on this page (Alt+Shift+E)",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Open TrueSquare on this page"
+    }
+  }
 }

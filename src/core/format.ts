@@ -1,5 +1,6 @@
 // Serialises a matrix to CSV, TSV, Markdown and HTML. Pure functions, no DOM.
 import type { Matrix } from "./extract";
+import { cellHtml } from "./links";
 
 export interface CsvOptions {
   delimiter?: string;
@@ -47,12 +48,12 @@ export function toMarkdown(m: Matrix): string {
   return [line(head), `| ${Array(width).fill("---").join(" | ")} |`, ...rest.map(line)].join("\n");
 }
 
-export function toHTML(m: Matrix): string {
-  const esc = (v: string) =>
-    v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** HTML table. With `links`, Markdown-style [text](url) cells become real anchors (http/https/mailto). */
+export function toHTML(m: Matrix, opts: { links?: boolean } = {}): string {
   if (m.length === 0) return "<table></table>";
   const [head, ...rest] = m;
-  const tr = (row: string[], tag: string) => `<tr>${row.map((v) => `<${tag}>${esc(v)}</${tag}>`).join("")}</tr>`;
+  const tr = (row: string[], tag: string) =>
+    `<tr>${row.map((v) => `<${tag}>${cellHtml(v, opts.links ?? false)}</${tag}>`).join("")}</tr>`;
   return `<table><thead>${tr(head, "th")}</thead><tbody>${rest.map((r) => tr(r, "td")).join("")}</tbody></table>`;
 }
 

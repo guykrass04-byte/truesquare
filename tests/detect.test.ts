@@ -34,7 +34,15 @@ describe("findTables", () => {
       <table><tr><th>P</th><th>Q</th></tr><tr><td>1</td><td>2</td></tr></table>`);
     const kinds = findTables(document).map((c) => c.kind);
     expect(kinds).toEqual(["repeated", "aria", "table"]);
-    expect(findTables(document)[1].label).toBe("Grid 1: Prices");
+    const labels = findTables(document).map((c) => c.label);
+    expect(labels[1]).toBe("Table 2: Prices"); // one numbering for every kind, no "Grid"
+    expect(labels[2]).toBe("Table 3: P, Q"); // no caption: named by its header cells
+  });
+
+  test("uncaptioned labels list the first three headers, then an ellipsis", () => {
+    document.body.innerHTML = `<table><tr><th>Region</th><th>Population</th><th>Share</th><th>Year</th></tr>
+      <tr><td>Asia</td><td>4.8bn</td><td>58%</td><td>2025</td></tr></table>`;
+    expect(findTables(document)[0].label).toBe("Table 1: Region, Population, Share, …");
   });
 
   test("does not treat nav menus or card grids without text as tables", () => {

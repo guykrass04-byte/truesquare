@@ -18,8 +18,9 @@ This repository holds the free core, licensed under GPL-3.0.
 
 ## Privacy
 
-- Permissions: `activeTab`, `scripting` and `clipboardWrite`. Nothing runs until you click the toolbar icon, and then only on that tab.
-- No network requests, no analytics, no remote code, no storage. The bundle is not minified, so you can read exactly what runs.
+- Permissions: `activeTab`, `scripting`, `clipboardWrite` and `storage`. Nothing runs until you click the toolbar icon, and then only on that tab.
+- `storage` keeps two options and your last-used format in the browser's local extension storage. It is never synced and never sent anywhere.
+- No network requests, no analytics, no remote code. The bundle is not minified, so you can read exactly what runs.
 - One runtime dependency: [fflate](https://github.com/101arrowz/fflate) (MIT), used only to zip the .xlsx file.
 
 ## Develop
@@ -43,6 +44,10 @@ Load `dist/` in Chrome: open `chrome://extensions`, turn on Developer mode, clic
 | `src/core/detect.ts` | Finds table-like structures and labels them |
 | `src/core/format.ts` | CSV, TSV, Markdown and HTML output |
 | `src/core/columns.ts` | Column picker model: drop and reorder columns |
+| `src/core/links.ts` | "Include link URLs": URL columns for sheets, anchors for HTML |
+| `src/ui/mark.ts` | Brand mark and UI icons (shared with `scripts/icons.ts`) |
+| `static/help.html` | The help page the panel's "?" opens |
+| `demo/index.html` | Demo page that loads the built panel (for screenshots and reviews) |
 | `src/core/localise.ts` | Rewrites numbers for the reader's locale (Copy for Excel / Sheets) |
 | `src/core/xlsx.ts` | .xlsx writer: number parsing, styles, shared strings, zip |
 | `src/ui/overlay.ts` | The picker panel (Shadow DOM) |

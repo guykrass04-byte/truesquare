@@ -1,3 +1,7 @@
 node_modules/
 dist/
 *.zip
+
+# Local design tooling (Impeccable): reinstall with `bunx impeccable install --providers=claude --project --no-hooks`
+.claude/
+.impeccable/

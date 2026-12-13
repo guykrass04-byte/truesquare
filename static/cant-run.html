@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrueSquare can't run here</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1c1917; --muted: #57534e; --accent: #1d4ed8; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --accent: #60a5fa; } }
+  body { margin: 0; width: 300px; background: var(--bg); color: var(--fg); font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { padding: 16px; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 8px; }
+  h1 img { width: 18px; height: 18px; }
+  p { margin: 0 0 8px; text-wrap: pretty; }
+  p.muted { color: var(--muted); }
+  a { color: var(--accent); text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icons/icon-32.png" alt="">TrueSquare can't run on this page</h1>
+  <p>Chrome doesn't let extensions read chrome:// pages, the Chrome Web Store or its built-in PDF viewer.</p>
+  <p class="muted">Open a normal web page with a table and click the icon again.</p>
+  <p><a href="help.html#limits" target="_blank">What TrueSquare can and can't do</a></p>
+</main>
+</body>
+</html>

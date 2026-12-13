@@ -18,14 +18,23 @@ const MIN_COLS = 2;
 const MIN_REPEATED_ROWS = 3;
 const SKIP_CONTAINERS = "nav,header,footer,menu,select,svg,[role=navigation],[role=menu],[role=menubar],[role=tablist]";
 
-function labelFor(el: Element, kind: Kind, index: number): string {
+/**
+ * "Table 2: Population by region" from the caption or ARIA name; failing that, the first header
+ * cells ("Table 2: Region, Population, Share") so an uncaptioned table still says what it holds.
+ * Every kind is called "Table": "Grid" and "List table" are implementation words, not the user's.
+ */
+function labelFor(el: Element, index: number, header: string[]): string {
   const caption = el.tagName === "TABLE" ? (el as HTMLTableElement).caption?.textContent?.trim() : "";
   const aria = el.getAttribute("aria-label")?.trim();
   const byId = el.getAttribute("aria-labelledby");
   const labelled = byId ? el.ownerDocument.getElementById(byId)?.textContent?.trim() : "";
-  const name = caption || aria || labelled;
-  const kindName = kind === "table" ? "Table" : kind === "aria" ? "Grid" : "List table";
-  return name ? `${kindName} ${index}: ${name.slice(0, 60)}` : `${kindName} ${index}`;
+  let name = (caption || aria || labelled || "").replace(/\s+/g, " ");
+  if (!name) {
+    const cells = header.map((h) => h.replace(/\s+/g, " ").trim()).filter(Boolean);
+    name = cells.slice(0, 3).join(", ") + (cells.length > 3 ? ", …" : "");
+  }
+  if (name.length > 60) name = `${name.slice(0, 59).trimEnd()}…`;
+  return name ? `Table ${index}: ${name}` : `Table ${index}`;
 }
 
 /** A <table> whose cells hold other tables is page layout, not data. */
@@ -55,7 +64,7 @@ function isRepeated(el: Element): boolean {
 }
 
 export function findTables(doc: Document = document): Candidate[] {
-  const found: Omit<Candidate, "label">[] = [];
+  const found: (Omit<Candidate, "label"> & { header: string[] })[] = [];
   const claimed = new Set<Element>();
   const inside = (el: Element) => {
     for (let p = el.parentElement; p; p = p.parentElement) if (claimed.has(p)) return true;
@@ -67,7 +76,7 @@ export function findTables(doc: Document = document): Candidate[] {
     const extract = (opts?: ExtractOptions) => htmlTableToMatrix(t, opts);
     const m = extract();
     if (m.length < MIN_ROWS || (m[0]?.length ?? 0) < MIN_COLS) continue;
-    found.push({ el: t, kind: "table", rows: m.length, cols: m[0].length, extract });
+    found.push({ el: t, kind: "table", rows: m.length, cols: m[0].length, extract, header: m[0] });
     claimed.add(t);
   }
 
@@ -76,7 +85,7 @@ export function findTables(doc: Document = document): Candidate[] {
     const extract = (opts?: ExtractOptions) => ariaGridToMatrix(g, opts);
     const m = extract();
     if (m.length < MIN_ROWS || (m[0]?.length ?? 0) < MIN_COLS) continue;
-    found.push({ el: g, kind: "aria", rows: m.length, cols: m[0].length, extract });
+    found.push({ el: g, kind: "aria", rows: m.length, cols: m[0].length, extract, header: m[0] });
     claimed.add(g);
   }
 
@@ -85,12 +94,11 @@ export function findTables(doc: Document = document): Candidate[] {
     if (!isRepeated(el)) continue;
     const extract = (opts?: ExtractOptions) => repeatedToMatrix(el, opts);
     const m = extract();
-    found.push({ el, kind: "repeated", rows: m.length, cols: m[0]?.length ?? 0, extract });
+    found.push({ el, kind: "repeated", rows: m.length, cols: m[0]?.length ?? 0, extract, header: m[0] ?? [] });
     claimed.add(el);
   }
 
   // Document order, so the list matches what the user sees top to bottom.
   found.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1));
-  const counters: Record<Kind, number> = { table: 0, aria: 0, repeated: 0 };
-  return found.map((c) => ({ ...c, label: labelFor(c.el, c.kind, ++counters[c.kind]) }));
+  return found.map(({ header, ...c }, i) => ({ ...c, label: labelFor(c.el, i + 1, header) }));
 }

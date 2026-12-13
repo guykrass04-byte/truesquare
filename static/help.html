@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How TrueSquare works</title>
+<link rel="icon" href="icons/icon-32.png">
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4;
+    --accent: #1d4ed8; --code: #f5f5f4;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --card: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --accent: #60a5fa; --code: #292524; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  ::selection { background: #bfdbfe; color: #1c1917; }
+  main { max-width: 68ch; margin: 0 auto; padding: 56px 24px 80px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
+  header img { width: 48px; height: 48px; }
+  h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  h2 { font-size: 18px; letter-spacing: -0.01em; margin: 44px 0 10px; }
+  p, li, dd { color: var(--fg); text-wrap: pretty; }
+  ul { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--muted); }
+  kbd { font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; }
+  .promise { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 12px; }
+  .promise p { margin: 0; }
+  .promise p + p { margin-top: 8px; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-128.png" alt="">
+    <div>
+      <h1>How TrueSquare works</h1>
+      <p>Copy any table on a web page into a spreadsheet, a doc or a file.</p>
+    </div>
+  </header>
+
+  <h2>Three steps</h2>
+  <ul>
+    <li>Click the TrueSquare icon in the toolbar. A panel opens on the page and lists every table it found.</li>
+    <li>Pick a table. It's outlined on the page and previewed in the panel. Untick columns you don't want, or drag them into a new order.</li>
+    <li>Click <strong>Copy for Excel / Sheets</strong> and paste, or pick another format.</li>
+  </ul>
+
+  <h2>Which format to use</h2>
+  <dl>
+    <dt>Copy for Excel / Sheets</dt>
+    <dd>Tab-separated text that pastes straight into cells. Numbers are rewritten for your own locale, so 1,420 stays one thousand four hundred and twenty whether your Excel uses commas or dots.</dd>
+    <dt>CSV</dt>
+    <dd>Comma-separated text, exactly as the page shows it. Cells that look like spreadsheet formulas are neutralised.</dd>
+    <dt>Markdown</dt>
+    <dd>A table for READMEs, docs, notes and chat apps.</dd>
+    <dt>HTML</dt>
+    <dd>A plain HTML table, for emails and web editors.</dd>
+    <dt>Excel (.xlsx)</dt>
+    <dd>A real Excel file with real numbers, a bold frozen header row and sized columns.</dd>
+    <dt>CSV file</dt>
+    <dd>A UTF-8 CSV that opens in Excel with accents and non-Latin text intact.</dd>
+  </dl>
+
+  <h2>Options</h2>
+  <dl>
+    <dt>Include link URLs</dt>
+    <dd>Markdown keeps links as [text](url), HTML keeps real links, and spreadsheet formats get an extra URL column next to each linked column.</dd>
+    <dt>Skip empty rows and columns</dt>
+    <dd>Drops rows and columns with nothing in them. On by default.</dd>
+  </dl>
+
+  <h2>Keyboard</h2>
+  <dl>
+    <dt><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></dt><dd>Open TrueSquare. Change it at chrome://extensions/shortcuts.</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move between tables in the list.</dd>
+    <dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move the focused column up or down. Add <kbd>Shift</kbd> to send it to the top or bottom.</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close the panel.</dd>
+  </dl>
+
+  <h2>Privacy</h2>
+  <div class="promise">
+    <p>TrueSquare runs only when you click its icon, and only on that tab. It makes no network requests, has no analytics and loads no remote code.</p>
+    <p>It remembers two options and your last-used format in your browser's local extension storage. That never leaves your computer.</p>
+  </div>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>Chrome doesn't let extensions run on chrome:// pages, the Chrome Web Store or its built-in PDF viewer.</li>
+    <li>Paged tables (with Next buttons or "Page 1 of 9") only have the current page on screen, so only that page is exported. TrueSquare warns you when it spots one. Set the page size to All if the site offers it, or export each page.</li>
+    <li>Tables that load as you scroll: scroll to the end first, then click the icon.</li>
+    <li>Excel holds up to 1,048,576 rows per sheet. Use CSV for anything bigger.</li>
+  </ul>
+</main>
+</body>
+</html>

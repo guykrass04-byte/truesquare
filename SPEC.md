@@ -39,7 +39,7 @@ Reviewers asked for one-time pricing explicitly. Suggested price: about $9-15 on
 
 ## Trust rules (these become the listing's selling point)
 
-- Permissions: `activeTab` and `scripting` only, plus `clipboardWrite` and `downloads`. No "read your browsing history", no all-sites access, nothing running until the icon is clicked.
+- Permissions: `activeTab`, `scripting`, `clipboardWrite` and `storage` (local options only; see Stack). No "read your browsing history", no all-sites access, nothing running until the icon is clicked.
 - No analytics, no remote code, no network calls in the free core. Google Sheets push (paid) is the only network feature, and it's opt-in.
 - Open-source the free core so anyone can check it (a direct answer to the "spyware" reviews on Table Capture and the 2026 JSON Formatter scandal).
 
@@ -68,7 +68,7 @@ Scraping that needs a login, scheduled or automatic scraping, servers or user ac
 
 ## Stack (decided 2026-12-01)
 
-- Chrome Manifest V3. Permissions: `activeTab`, `scripting`, `clipboardWrite` only. Downloads use a Blob link from the content script, so the `downloads` permission is dropped (one fewer permission than planned).
+- Chrome Manifest V3. Permissions: `activeTab`, `scripting`, `clipboardWrite`, `storage`. Downloads use a Blob link from the content script, so the `downloads` permission is dropped (one fewer permission than planned). `storage` added by Reuben 2026-12-04 (Impeccable critique F27, "fix all 29"): `chrome.storage.local` only, holding two options and the last-used format; never synced, never sent.
 - Plain TypeScript, no UI framework. The picker UI lives in a Shadow DOM so page CSS can't break it.
 - Bun bundles (`bun run build` → `dist/`) and tests (`bun test`, DOM via happy-dom). Node 18 on this machine is too old for most modern tooling, and Bun avoids that.
 - Zero runtime dependencies on Day 1. The .xlsx writer (Day 2) is the first library to pick.
