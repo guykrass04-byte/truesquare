@@ -13,8 +13,10 @@ export interface CsvOptions {
 const NUMBER_LIKE = /^[+-]?[\d.,\s]*\d[\d.,\s%]*$/;
 
 export function guardFormula(v: string): string {
-  if (/^[=@\t\r]/.test(v)) return `'${v}`;
-  if (/^[+-]/.test(v) && !NUMBER_LIKE.test(v)) return `'${v}`;
+  // Spreadsheets may trim leading whitespace on paste or import, so judge the trimmed value.
+  const t = v.trimStart();
+  if (/^[\t\r]/.test(v) || /^[=@]/.test(t)) return `'${v}`;
+  if (/^[+-]/.test(t) && !NUMBER_LIKE.test(t)) return `'${v}`;
   return v;
 }
 
@@ -35,8 +37,12 @@ export function toCSV(m: Matrix, opts: CsvOptions = {}): string {
 }
 
 /** Tab-separated, for pasting straight into Excel or Google Sheets. */
-export function toTSV(m: Matrix): string {
-  return m.map((row) => row.map((v) => v.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+export function toTSV(m: Matrix, opts: Pick<CsvOptions, "escapeFormulas"> = {}): string {
+  const cell = (raw: string) => {
+    const v = raw.replace(/[\t\r\n]+/g, " ");
+    return opts.escapeFormulas ? guardFormula(v) : v;
+  };
+  return m.map((row) => row.map(cell).join("\t")).join("\n");
 }
 
 export function toMarkdown(m: Matrix): string {
@@ -64,7 +70,7 @@ export function serialise(m: Matrix, format: Format): string {
     case "csv":
       return toCSV(m, { escapeFormulas: true });
     case "tsv":
-      return toTSV(m);
+      return toTSV(m, { escapeFormulas: true });
     case "markdown":
       return toMarkdown(m);
     case "html":

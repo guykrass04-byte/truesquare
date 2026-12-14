@@ -904,6 +904,7 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
                 pageDecimal,
                 readerDecimal: decimalOfLocale(deps.readerLocale ?? navigator.language),
               }),
+              { escapeFormulas: true },
             );
             await copy(result);
             msg = `Copied ${rows} for Excel / Sheets. Paste with ${pasteKey}.`;

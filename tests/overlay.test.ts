@@ -54,6 +54,17 @@ describe("table list", () => {
     expect(document.getElementById("truesquare-host")).toBeNull();
   });
 
+  test("Copy for Excel / Sheets neutralises formula cells from the page", async () => {
+    document.body.innerHTML = `<table><tr><th>Name</th><th>Note</th></tr>
+      <tr><td>=HYPERLINK("https://evil.example","x")</td><td>-12</td></tr></table>`;
+    const copied: string[] = [];
+    const o = mountOverlay({ copy: async (t) => void copied.push(t), readerLocale: "en-US" });
+    o.select(0);
+    await o.exportSelected("tsv");
+    expect(copied).toEqual([`Name\tNote\n'=HYPERLINK("https://evil.example","x")\t-12`]);
+    o.destroy();
+  });
+
   test("selection uses aria-current and a check, not listbox roles (F3, F12)", () => {
     twoTables();
     const o = mountOverlay({ copy: async () => {} });

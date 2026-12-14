@@ -34,6 +34,14 @@ describe("toTSV", () => {
   test("tabs and newlines inside cells become spaces so paste stays aligned", () => {
     expect(toTSV([["a\tb", "c\nd"], ["e", "f"]])).toBe("a b\tc d\ne\tf");
   });
+  test("escapeFormulas neutralises formula cells and leaves numbers alone", () => {
+    const m = [["=HYPERLINK(\"x\")", "@SUM(A1)", "+cmd|x"], ["-1420", "+12.5", "plain"]];
+    expect(toTSV(m, { escapeFormulas: true })).toBe("'=HYPERLINK(\"x\")\t'@SUM(A1)\t'+cmd|x\n-1420\t+12.5\tplain");
+    expect(toTSV([["=1+1"]])).toBe("=1+1");
+  });
+  test("leading whitespace or a newline can't smuggle a formula past the guard", () => {
+    expect(toTSV([["\n=1+1", "  @A1", " -2+3", " -5"]], { escapeFormulas: true })).toBe("' =1+1\t'  @A1\t' -2+3\t -5");
+  });
 });
 
 describe("toMarkdown", () => {
