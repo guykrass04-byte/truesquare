@@ -1,6 +1,6 @@
 # Chrome Web Store listing: TrueSquare (draft, 2026-12-13)
 
-Status: LOCKED by Reuben 2026-12-20 (store listing copy). No em-dashes anywhere in store copy.
+Status: LOCKED by Reuben 2026-12-20 (store listing copy; "Who it's for" and "Who should look elsewhere" added with his approval the same day). No em-dashes anywhere in store copy.
 
 ## Store listing tab
 
@@ -41,6 +41,16 @@ PRIVATE BY DESIGN
 • Runs only when you click it, and only on that tab.
 • No network requests, no analytics, no tracking, no account.
 • Remembers three settings on your device and nothing else.
+
+WHO IT'S FOR
+• Anyone who copies tables from websites into Excel or Google Sheets and is tired of fixing the numbers afterwards.
+• Analysts, researchers, students and journalists pulling data from reports, Wikipedia, stats sites and dashboards.
+• Developers and writers who need a table as Markdown for docs, READMEs or notes.
+
+WHO SHOULD LOOK ELSEWHERE
+• You need every page of a paged table in one go. TrueSquare takes the page you're on.
+• You need scheduled or automatic scraping across many pages or sites.
+• Your table is inside a PDF, an image, or a Google Sheets file.
 
 The core is free forever, with no row limit.
 
