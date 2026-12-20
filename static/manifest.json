@@ -3,7 +3,7 @@
   "name": "TrueSquare: Table to CSV, Excel & Markdown",
   "short_name": "TrueSquare",
   "version": "0.1.0",
-  "description": "Copy any web table to CSV, Excel or Markdown. Free, no row limits, no account, no tracking. Runs only when you click it.",
+  "description": "Copy any web table to Excel, CSV or Markdown with the numbers kept right. Free, no row limits, no tracking.",
   "permissions": ["activeTab", "scripting", "clipboardWrite", "storage"],
   "icons": {
     "16": "icons/icon-16.png",

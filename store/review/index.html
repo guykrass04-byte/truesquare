@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrueSquare store kit</title>
-<meta name="claude:search" content="A review page for a Chrome Web Store listing of a table-export extension. It shows four 1280 by 800 store screenshots, a small promo tile, and the draft listing text with copy buttons. Bright blue header band with white text, like a product launch kit or app store asset sheet.">
+<meta name="claude:search" content="A review page for a Chrome Web Store listing of a table-export extension. It shows four 1280 by 800 store screenshots that open at full size, the raw captures behind them, a small promo tile, and the listing text with copy buttons. Bright blue header band with white text, like a product launch kit or app store asset sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,13 @@ figure{margin:0}
 figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
 figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 .promo img{width:440px;max-width:100%}
+.shots img{cursor:zoom-in}
+a{color:light-dark(#1d4ed8,#93b4ff)}
+dialog{padding:0;border:0;border-radius:12px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .7)}
+.zbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;position:sticky;top:0;background:var(--bg)}
+.zbody{overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 80px)}
+.zbody img{display:block;width:auto;max-width:none}
 .copy{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .copy h3{margin:0 0 8px;font:600 16px/1.3 Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .copy pre{margin:0;white-space:pre-wrap;font:15px/1.55 Inter,sans-serif}
@@ -34,27 +41,32 @@ footer{padding:32px 0 48px}
 <body>
 <header><div class="wrap">
   <h1>TrueSquare store kit</h1>
-  <p>Draft assets for the Chrome Web Store listing, rendered from the real extension panel on the demo pages. Nothing is uploaded or locked yet.</p>
+  <p>Assets for the Chrome Web Store listing. Listing copy locked on 20 December 2026; not submitted yet.</p>
 </div></header>
 <main class="wrap">
   <h2>Screenshots (1280×800)</h2>
+  <p class="note">Every panel shown is a real capture of the built extension running in Chrome on the demo pages in the <a href="https://github.com/guykrass04-byte/truesquare">public repo</a>, with sample table data, made by <a href="https://github.com/guykrass04-byte/truesquare/blob/main/store/render.sh">store/render.sh</a>. Nothing is drawn or generated. The store shots add a headline beside the capture; the raw captures are the untouched screenshots. Tap any image to see it at full size.</p>
   <div class="shots">
-    <figure><img src="screenshot-1.png" alt="TrueSquare panel open on a table of countries by population" width="1280" height="800"><figcaption>1. Copy any table. Free, no row limit.</figcaption></figure>
-    <figure><img src="screenshot-2.png" alt="Column picker with checkboxes and reorder arrows" width="1280" height="800"><figcaption>2. Pick and reorder columns first.</figcaption></figure>
-    <figure><img src="screenshot-3.png" alt="Warning that only one page of a paged table is included" width="1280" height="800"><figcaption>3. No silent partial exports.</figcaption></figure>
-    <figure><img src="screenshot-4.png" alt="TrueSquare panel in dark mode" width="1280" height="800"><figcaption>4. Nothing leaves the page.</figcaption></figure>
+    <figure><img src="screenshot-1.png" alt="TrueSquare panel open on a table of countries by population" width="1280" height="800"><figcaption>1. Copy any table. Free, no row limit. <a href="screenshot-1.png" target="_blank" rel="noopener">Open in new tab</a> · <a href="raw/s1-panel.png" target="_blank" rel="noopener">Raw capture</a></figcaption></figure>
+    <figure><img src="screenshot-2.png" alt="Column picker with checkboxes and reorder arrows" width="1280" height="800"><figcaption>2. Pick and reorder columns first. <a href="screenshot-2.png" target="_blank" rel="noopener">Open in new tab</a> · <a href="raw/s2-columns.png" target="_blank" rel="noopener">Raw capture</a></figcaption></figure>
+    <figure><img src="screenshot-3.png" alt="Warning that only one page of a paged table is included" width="1280" height="800"><figcaption>3. No silent partial exports. <a href="screenshot-3.png" target="_blank" rel="noopener">Open in new tab</a> · <a href="raw/s3-paged.png" target="_blank" rel="noopener">Raw capture</a></figcaption></figure>
+    <figure><img src="screenshot-4.png" alt="TrueSquare panel in dark mode" width="1280" height="800"><figcaption>4. Nothing leaves the page. <a href="screenshot-4.png" target="_blank" rel="noopener">Open in new tab</a> · <a href="raw/s4-dark.png" target="_blank" rel="noopener">Raw capture</a></figcaption></figure>
   </div>
+  <dialog id="zoom" aria-label="Full-size screenshot">
+    <div class="zbar"><a id="ztab" href="#" target="_blank" rel="noopener">Open in new tab</a><button id="zclose" type="button">Close</button></div>
+    <div class="zbody"><img id="zimg" alt=""></div>
+  </dialog>
 
   <h2>Small promo tile (440×280)</h2>
   <figure class="promo"><img src="promo-440x280.png" alt="TrueSquare promo tile" width="440" height="280"></figure>
 
   <h2>Listing text</h2>
-  <div class="copy"><h3>Summary (120 of 132 characters)<button data-c="sum">Copy</button></h3>
-<pre id="sum">Copy any web table to CSV, Excel or Markdown. Free, no row limits, no account, no tracking. Runs only when you click it.</pre></div>
+  <div class="copy"><h3>Summary (107 of 132 characters)<button data-c="sum">Copy</button></h3>
+<pre id="sum">Copy any web table to Excel, CSV or Markdown with the numbers kept right. Free, no row limits, no tracking.</pre></div>
   <div class="copy"><h3>Description<button data-c="desc">Copy</button></h3>
 <pre id="desc">Copy any table. Free. No limits.
 
-TrueSquare copies or downloads tables from any web page as Excel, CSV, Markdown or HTML. No row cap, no account, no subscription. Click the icon, pick a table, and you're done.
+TrueSquare copies or downloads tables from almost any web page as Excel, CSV, Markdown or HTML. No row cap, no account, no subscription. Click the icon, pick a table, and you're done.
 
 WHAT IT DOES
 • Finds every table on the page, including grids built from divs and lists that other tools miss.
@@ -62,6 +74,7 @@ WHAT IT DOES
 • Copy as CSV, Markdown or HTML.
 • Download a real Excel file (.xlsx) where numbers are numbers, or a CSV that opens cleanly in Excel.
 • Preview the rows first, then untick or reorder columns. Every copy and download follows your choices.
+• Light and dark mode. Keyboard shortcut: Alt+Shift+E.
 
 NUMBERS COME OUT RIGHT
 • "1,420" becomes 1420 in Excel, not 1.42.
@@ -71,22 +84,30 @@ NUMBERS COME OUT RIGHT
 HONEST ABOUT WHAT YOU GET
 • On a paged table (like "Showing 1 to 10 of 57"), TrueSquare tells you only that page is included, instead of letting you think you got everything.
 • Merged cells are expanded, lists are flattened, and links can be kept as Markdown links or URL columns.
-• Spreadsheet formulas hidden in a page are neutralised in CSV, so a page can't plant one in your file.
+• Formulas hidden in a page are neutralised in CSV and Copy for Excel, so a page can't plant one in your spreadsheet.
 
 PRIVATE BY DESIGN
 • Runs only when you click it, and only on that tab.
 • No network requests, no analytics, no tracking, no account.
 • Remembers three settings on your device and nothing else.
-• Light and dark mode. Keyboard shortcut: Alt+Shift+E.
 
-Free, with no row limit, forever.</pre></div>
+The core is free forever, with no row limit.</pre></div>
   <div class="copy"><h3>Single purpose<button data-c="sp">Copy</button></h3>
 <pre id="sp">Copy or download a table from the current web page as a spreadsheet, CSV, Markdown or HTML.</pre></div>
-  <p class="note">Permission reasons, privacy-tab answers and the privacy policy are in the repo: store/LISTING.md and PRIVACY.md.</p>
+  <p class="note">Permission reasons, privacy-tab answers and the privacy policy are in the repo: store/LISTING.md and PRIVACY.md. Privacy policy URL for the store form: https://github.com/guykrass04-byte/truesquare/blob/main/PRIVACY.md</p>
 </main>
-<footer class="wrap note">Carpenter Apps · draft of 13 December 2026</footer>
+<footer class="wrap note">Carpenter Apps · listing locked 20 December 2026</footer>
 <script>
 {
+  const dlg = document.getElementById("zoom"), zimg = document.getElementById("zimg"), ztab = document.getElementById("ztab");
+  for (const img of document.querySelectorAll(".shots img")) {
+    img.addEventListener("click", () => {
+      zimg.src = img.getAttribute("src"); zimg.alt = img.alt; ztab.href = img.getAttribute("src");
+      try { dlg.showModal(); } catch { location.href = img.getAttribute("src"); }
+    });
+  }
+  document.getElementById("zclose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   for (const b of document.querySelectorAll("button[data-c]")) {
     b.addEventListener("click", async () => {
       const t = document.getElementById(b.dataset.c).textContent;

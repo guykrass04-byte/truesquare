@@ -1,13 +1,13 @@
 # Chrome Web Store listing: TrueSquare (draft, 2026-12-13)
 
-Status: DRAFT. Not final until Reuben says "lock it". No em-dashes anywhere in store copy.
+Status: LOCKED by Reuben 2026-12-20 (store listing copy). No em-dashes anywhere in store copy.
 
 ## Store listing tab
 
 **Name** (from manifest): TrueSquare: Table to CSV, Excel & Markdown
 
 **Summary** (from manifest `description`, max 132 chars):
-Copy any web table to CSV, Excel or Markdown. Free, no row limits, no account, no tracking. Runs only when you click it.
+Copy any web table to Excel, CSV or Markdown with the numbers kept right. Free, no row limits, no tracking.
 
 **Category:** Productivity (pick the closest tools/workflow sub-category the dashboard offers)
 
@@ -17,7 +17,7 @@ Copy any web table to CSV, Excel or Markdown. Free, no row limits, no account, n
 
 Copy any table. Free. No limits.
 
-TrueSquare copies or downloads tables from any web page as Excel, CSV, Markdown or HTML. No row cap, no account, no subscription. Click the icon, pick a table, and you're done.
+TrueSquare copies or downloads tables from almost any web page as Excel, CSV, Markdown or HTML. No row cap, no account, no subscription. Click the icon, pick a table, and you're done.
 
 WHAT IT DOES
 • Finds every table on the page, including grids built from divs and lists that other tools miss.
@@ -25,6 +25,7 @@ WHAT IT DOES
 • Copy as CSV, Markdown or HTML.
 • Download a real Excel file (.xlsx) where numbers are numbers, or a CSV that opens cleanly in Excel.
 • Preview the rows first, then untick or reorder columns. Every copy and download follows your choices.
+• Light and dark mode. Keyboard shortcut: Alt+Shift+E.
 
 NUMBERS COME OUT RIGHT
 • "1,420" becomes 1420 in Excel, not 1.42.
@@ -34,15 +35,14 @@ NUMBERS COME OUT RIGHT
 HONEST ABOUT WHAT YOU GET
 • On a paged table (like "Showing 1 to 10 of 57"), TrueSquare tells you only that page is included, instead of letting you think you got everything.
 • Merged cells are expanded, lists are flattened, and links can be kept as Markdown links or URL columns.
-• Spreadsheet formulas hidden in a page are neutralised in CSV, so a page can't plant one in your file.
+• Formulas hidden in a page are neutralised in CSV and Copy for Excel, so a page can't plant one in your spreadsheet.
 
 PRIVATE BY DESIGN
 • Runs only when you click it, and only on that tab.
 • No network requests, no analytics, no tracking, no account.
 • Remembers three settings on your device and nothing else.
-• Light and dark mode. Keyboard shortcut: Alt+Shift+E.
 
-Free, with no row limit, forever.
+The core is free forever, with no row limit.
 
 ## Graphic assets
 
@@ -77,7 +77,7 @@ Copy or download a table from the current web page as a spreadsheet, CSV, Markdo
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
 - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
-**Privacy policy URL:** the public URL of `PRIVACY.md` (needs the repo on GitHub first).
+**Privacy policy URL:** https://github.com/guykrass04-byte/truesquare/blob/main/PRIVACY.md (for now; may move to privacypolgen later).
 
 ## Distribution tab
 
