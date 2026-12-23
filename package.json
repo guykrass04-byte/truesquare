@@ -1,6 +1,6 @@
 {
   "name": "truesquare",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "TrueSquare: copy any web table to CSV, Excel or Markdown. Chrome extension by Carpenter Apps.",
   "license": "GPL-3.0-only",

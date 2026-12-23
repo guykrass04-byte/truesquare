@@ -97,4 +97,4 @@ Copy or download a table from the current web page as a spreadsheet, CSV, Markdo
 
 ## Package
 
-`bun run build && python3 -m zipfile -c truesquare-0.1.0.zip dist/.` (`zip` isn't installed here; the zip is git-ignored). `manifest.json` must sit at the zip's root. Upload that zip.
+`bun run build && python3 -m zipfile -c truesquare-0.1.1.zip dist/.` (`zip` isn't installed here; the zip is git-ignored). `manifest.json` must sit at the zip's root. Upload that zip.

@@ -58,6 +58,7 @@ export interface Overlay {
 }
 
 const HOST_ID = "truesquare-host";
+const REVIEWS_URL = "https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci/reviews";
 const PREVIEW_ROWS = 6;
 /** Above this many rows, reading or exporting yields a frame first so the "Reading…" status paints. */
 export const BUSY_ROWS = 3000;
@@ -188,7 +189,7 @@ ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflo
 .btn.recent::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fg); }
 .btn:disabled { opacity: .45; cursor: default; }
 .sub { margin: 4px 0 6px; color: var(--muted); font-size: 12px; }
-@media (max-height: 640px) { .foot { padding: 8px 12px; } .sub { display: none; } .trust { margin-top: 6px; } }
+@media (max-height: 640px) { .foot { padding: 8px 12px; } .sub { display: none; } .fine { margin-top: 6px; } }
 .group { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 6px; margin-top: 6px; }
 .group > span { color: var(--muted); font-size: 12px; }
 .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -199,7 +200,8 @@ ol.collist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflo
 .status[data-kind="warn"] { color: var(--warn); }
 .status[data-kind="error"] { color: var(--err); background: var(--err-bg); padding: 6px 8px; border-radius: 8px; }
 .status[data-kind="error"] svg { margin-top: 1px; }
-.trust { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.fine { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin: 8px 0 0; }
+.trust { margin: 0; color: var(--muted); font-size: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .box { position: fixed; pointer-events: none; border: 2px solid var(--accent); background: var(--outline-fill);
@@ -412,8 +414,13 @@ export function mountOverlay(deps: OverlayDeps = {}): Overlay {
   dlGroup.append(el("span", {}, "Download"), dlRow);
   const status = el("div", { class: "status" });
   const trust = el("p", { class: "trust" }, "Free · No row limit · Nothing leaves this page");
+  // A plain link: nothing is counted or stored, and noreferrer keeps the page's address from the store.
+  const rate = el("a", { class: "link", href: REVIEWS_URL, target: "_blank", rel: "noopener noreferrer",
+    "aria-label": "Rate TrueSquare on the Chrome Web Store (opens in a new tab)" }, "Rate it");
+  const fine = el("div", { class: "fine" });
+  fine.append(trust, rate);
   // The paged warning lives in the footer, right above Copy: it stays on screen at any height or zoom.
-  foot.append(pagedNote, primary, sub, copyGroup, dlGroup, status, trust);
+  foot.append(pagedNote, primary, sub, copyGroup, dlGroup, status, fine);
 
   // Screen-reader announcements: two polite regions used alternately, so repeating the same
   // message ("Copied 10 rows…") is announced again; errors go through an assertive alert.

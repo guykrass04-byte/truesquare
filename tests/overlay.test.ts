@@ -239,6 +239,21 @@ describe("export feedback", () => {
   });
 });
 
+describe("rating link", () => {
+  test("opens the store reviews without a referrer and stores nothing", () => {
+    const { store, saved } = memoryPrefs({});
+    const o = mountOverlay({ copy: async () => {}, prefs: store });
+    const a = $<HTMLAnchorElement>(o, ".foot a")!;
+    expect(a.href).toBe("https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci/reviews");
+    expect(a.target).toBe("_blank");
+    expect(a.rel).toBe("noopener noreferrer");
+    a.addEventListener("click", (e) => e.preventDefault());
+    a.click();
+    expect(saved).toEqual([]);
+    o.destroy();
+  });
+});
+
 describe("Include link URLs (F6)", () => {
   const linked = () => {
     document.body.innerHTML = `<table><tr><th>Country</th><th>Pop</th></tr>
