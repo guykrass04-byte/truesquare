@@ -29,80 +29,89 @@ figcaption{color:var(--soft);font-size:15px;margin-top:8px}
 .btn{display:inline-block;background:#1d4ed8;color:#fff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px;margin-top:6px}
 a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 footer{padding:0 16px 48px;color:var(--soft);font-size:15px}
+pre{background:var(--tint);border-radius:8px;padding:16px;overflow-x:auto;font-size:15px;line-height:1.5}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.by{color:var(--soft);margin-top:20px}header>img,header>.btn{display:block}header>.btn{width:fit-content;margin-top:20px}header img{margin-bottom:20px;background:#fff;border-radius:16px}
+.inv{background:#fff;color:#1d4ed8}header a:focus-visible{outline-color:#fff}
+header>.inv{margin-inline:max(0px,(100% - 760px)/2) auto}header>img{margin-inline:max(0px,(100% - 760px)/2) auto}
 </style>
 </head>
 <body>
 <header>
 <h1>How to copy a table from a website to Excel</h1>
-<p>Try plain copy and paste first. If the columns collapse or the numbers change, use one of the three methods below it.</p>
+<p>Good old copy and paste works more often than you’d think. When it makes a mess, one of the other three ways here should sort it out.</p>
 </header>
 <main>
+<p class="by">By Guy Krass. I make TrueSquare, the extension in number 4, so yeah, I’m a bit biased. The first three ways don’t need it at all.</p>
 
-<h2>Which method to use</h2>
+<h2>Which one should you pick?</h2>
 <div class="scroll"><table>
-<thead><tr><th scope="col">Method</th><th scope="col">Best for</th></tr></thead>
+<thead><tr><th scope="col">Method</th><th scope="col">Pick it if</th></tr></thead>
 <tbody>
-<tr><td><a href="#paste">Copy and paste</a></td><td>A small, simple table you need once</td></tr>
-<tr><td><a href="#fromweb">Excel’s From Web</a></td><td>A public page you want to refresh later</td></tr>
-<tr><td><a href="#importhtml">IMPORTHTML</a></td><td>Google Sheets and a public page</td></tr>
-<tr><td><a href="#extension">A browser extension</a></td><td>Pages behind a login, tables that won’t paste cleanly, or numbers in another country’s format</td></tr>
+<tr><td><a href="#paste">Copy and paste</a></td><td>It’s a small table and you only need it once</td></tr>
+<tr><td><a href="#fromweb">Excel’s From Web</a></td><td>The page is public and you’ll want fresh numbers later</td></tr>
+<tr><td><a href="#importhtml">IMPORTHTML</a></td><td>You’re on Google Sheets and the page is public</td></tr>
+<tr><td><a href="#extension">A browser extension</a></td><td>You have to sign in to see the page, pasting makes a mess, or the numbers use another country’s format</td></tr>
 </tbody></table></div>
 
-<h2 id="paste">1. Copy and paste</h2>
+<h2 id="paste">1. Just copy and paste it</h2>
+<p>Try this first. It takes ten seconds, and you might be done.</p>
 <ol>
-<li>Drag from the first cell of the table to the last, then press Ctrl+C (Cmd+C on a Mac).</li>
+<li>Drag from the first cell to the last one, then press Ctrl+C (Cmd+C on a Mac).</li>
 <li>Click a cell in Excel and press Ctrl+V.</li>
-<li>If the fonts and colours come along too, open the paste options and choose <strong>Match Destination Formatting</strong>.</li>
+<li>Did the website’s fonts and colours tag along? Open the paste options and choose <strong>Match Destination Formatting</strong>.</li>
 </ol>
-<p>If everything lands in column A, the page probably isn’t using a real table. Many sites draw a grid out of ordinary boxes, so there are no columns for Excel to find. Skip to method 4.</p>
+<p>If everything piles up in column A, it’s not you. Plenty of sites draw something that looks like a table but isn’t one underneath, so Excel can’t tell where the columns are. Jump to number 4.</p>
 
-<h2 id="fromweb">2. Excel’s From Web</h2>
+<h2 id="fromweb">2. Let Excel fetch it</h2>
+<p>This one’s handy when the numbers change and you don’t want to copy them again every week.</p>
 <ol>
 <li>In Excel, go to <strong>Data &gt; Get Data &gt; From Other Sources &gt; From Web</strong>.</li>
 <li>Paste the page address and select <strong>OK</strong>.</li>
 <li>Pick your table in the Navigator window, then select <strong>Load</strong>.</li>
 </ol>
-<p>You can refresh the data later without copying again. These steps are for Excel on Windows. Excel opens the page by itself, so a page you’re signed in to in your browser may not load.</p>
+<p>Next time, just hit refresh. Two catches though: these steps are for Excel on Windows, and Excel opens the page on its own, so it may not get past a login.</p>
 
-<h2 id="importhtml">3. IMPORTHTML in Google Sheets</h2>
-<p>Put this in an empty cell, with your own page address:</p>
+<h2 id="importhtml">3. On Google Sheets? Use one formula</h2>
+<p>Pop this into an empty cell, with your own page address:</p>
 <p><code>=IMPORTHTML("https://example.com/page", "table", 1)</code></p>
-<p>The last number picks the table: 1 is the first on the page, 2 is the second. Google fetches the page itself, so it has to be public.</p>
+<p>The 1 means “the first table on the page”. Wrong table? Try 2, then 3, until yours shows up. Google fetches the page itself, so this only works on public pages.</p>
 
-<h2 id="extension">4. A browser extension</h2>
-<p>An extension reads the table from the page already open in your browser, so it also works on pages you’re signed in to. We make a free one for Chrome called TrueSquare:</p>
+<h2 id="extension">4. Use a browser extension</h2>
+<p>An extension reads the page you already have open, so pages you’ve signed in to are fine too. Mine’s called TrueSquare. It’s free, it’s for Chrome, and it goes like this:</p>
 <ol>
-<li>Open the page and click the TrueSquare icon. It lists the tables it finds.</li>
-<li>Pick yours and check the preview. Untick any columns you don’t want.</li>
-<li>Click <strong>Copy for Excel / Sheets</strong> and paste, or download an Excel file.</li>
+<li>Open the page and click the TrueSquare icon. You’ll see a list of the tables it found.</li>
+<li>Pick yours and have a look at the preview. Untick any columns you don’t need.</li>
+<li>Click <strong>Copy for Excel / Sheets</strong> and paste. Or download it as an Excel file.</li>
 </ol>
-<figure><a href="panel.png"><img src="panel.png" width="1280" height="800" alt="TrueSquare open beside a population table, showing a preview and the Copy for Excel / Sheets button"></a><figcaption>TrueSquare on our demo page. The selected table is outlined in blue.</figcaption></figure>
+<figure><a href="panel.png"><img src="panel.png" width="1280" height="800" alt="TrueSquare open beside a population table, showing a preview and the Copy for Excel / Sheets button"></a><figcaption>TrueSquare on a demo page. The table you picked gets a blue outline.</figcaption></figure>
 
-<h2>Why the numbers change</h2>
-<p>Excel reads pasted text using your computer’s number format, not the website’s. It also treats anything that looks like a number as one.</p>
+<h2>Wait, why did my numbers change?</h2>
+<p>This is the sneaky one, because the wrong number still looks like a perfectly normal number. Excel reads what you paste using your computer’s number format, not the website’s.</p>
 <div class="scroll"><table>
-<thead><tr><th scope="col">On the page</th><th scope="col">In Excel</th><th scope="col">Why</th></tr></thead>
+<thead><tr><th scope="col">On the page</th><th scope="col">In Excel</th><th scope="col">What happened</th></tr></thead>
 <tbody>
-<tr><td>652.230</td><td class="bad">652.23</td><td>A German page uses dots for thousands. English Excel reads a decimal point.</td></tr>
-<tr><td>1,420</td><td class="bad">1,42</td><td>The reverse: German Excel reads the comma as a decimal mark.</td></tr>
-<tr><td>007</td><td class="bad">7</td><td>Excel drops the leading zeros.</td></tr>
+<tr><td>652.230</td><td class="bad">652.23</td><td>Germans write thousands with a dot. English Excel thinks it’s a decimal point.</td></tr>
+<tr><td>1,420</td><td class="bad">1,42</td><td>Same mix-up the other way round, in German Excel.</td></tr>
+<tr><td>007</td><td class="bad">7</td><td>Excel sees a number and bins the zeros. Sorry, Bond.</td></tr>
 </tbody></table></div>
-<p><strong>For thousands and decimals,</strong> TrueSquare’s copy button rewrites each number in your own format. If a column could be read either way, check it in the preview.</p>
-<p><strong>For codes like 007,</strong> download the Excel file instead of pasting. The file stores them as text, so the zeros stay.</p>
-<p><strong>To fix it in Excel itself,</strong> recent versions let you turn off “Remove leading zeros” under <strong>File &gt; Options &gt; Data &gt; Automatic Data Conversion</strong>. On a Mac it’s under <strong>Excel &gt; Preferences &gt; Edit</strong>.</p>
+<p><strong>Dots and commas:</strong> TrueSquare’s copy button rewrites the numbers in your own format before you paste. If a column could be read either way, give the preview a quick check.</p>
+<p><strong>Codes like 007:</strong> download the Excel file instead of pasting. It saves them as text, so the zeros stay put.</p>
+<p><strong>Fixing it inside Excel:</strong> newer versions let you switch off “Remove leading zeros”. It’s under <strong>File &gt; Options &gt; Data &gt; Automatic Data Conversion</strong>, or <strong>Excel &gt; Preferences &gt; Edit</strong> on a Mac.</p>
 
-<h2>When you only get some of the rows</h2>
-<p>If the page says something like “Showing 1 to 5 of 57”, only those 5 rows are on screen, so a copy only gets those 5. Set the page size to All if the site offers it, or copy each page in turn. TrueSquare warns you when it spots a paged table, but it won’t collect the other pages for you.</p>
-<figure><a href="paged.png"><img src="paged.png" width="1280" height="800" loading="lazy" alt="TrueSquare warning that only this page is included, showing 1 to 5 of 57"></a><figcaption>The warning on a paged table, using sample data.</figcaption></figure>
+<h2>Only got some of the rows?</h2>
+<p>Look for something like “Showing 1 to 5 of 57” near the table. It means only 5 rows are really on the page, so 5 is all you’ll get. Set the page size to All if there’s an option for it, or copy the pages one by one.</p>
+<p>TrueSquare can’t collect the other pages for you, but it does warn you, so you don’t walk away thinking you got all 57.</p>
+<figure><a href="paged.png"><img src="paged.png" width="1280" height="800" loading="lazy" alt="TrueSquare warning that only this page is included, showing 1 to 5 of 57"></a><figcaption>That’s the warning, on some made-up invoices.</figcaption></figure>
 
 <section class="get">
 <img src="icon.png" width="56" height="56" alt="">
-<h2>Get TrueSquare</h2>
-<p>Free, open source and with no row limit. It runs only when you click it, and your tables never leave your computer.</p>
+<h2>Want to try TrueSquare?</h2>
+<p>It’s free, open source and has no row limit. It only runs when you click it, and your tables never leave your computer.</p>
 <a class="btn" href="https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci">Add to Chrome</a>
 </section>
+<p>Writing docs instead? Here’s <a href="../website-table-to-markdown/">how to turn a website table into Markdown</a>.</p>
 </main>
-<footer><p>By Carpenter Apps, the maker of TrueSquare. <a href="https://github.com/guykrass04-byte/truesquare">Source code</a></p>
-<p>Checked against <a href="https://support.microsoft.com/en-us/office/import-data-from-data-sources-power-query-be4330b3-5356-486c-a168-b68e9e616f5a">Microsoft’s import guide</a>, <a href="https://techcommunity.microsoft.com/t5/microsoft-365-insider-blog/control-data-conversions-in-excel-for-windows-and-mac/ba-p/4215336">its data conversion notes</a> and <a href="https://support.google.com/docs/answer/3093339">Google’s IMPORTHTML page</a> in December 2026.</p></footer>
+<footer><p>TrueSquare is by Carpenter Apps. <a href="https://github.com/guykrass04-byte/truesquare">Source code</a></p>
+<p>I checked the steps against <a href="https://support.microsoft.com/en-us/office/import-data-from-data-sources-power-query-be4330b3-5356-486c-a168-b68e9e616f5a">Microsoft’s import guide</a>, <a href="https://techcommunity.microsoft.com/t5/microsoft-365-insider-blog/control-data-conversions-in-excel-for-windows-and-mac/ba-p/4215336">its data conversion notes</a> and <a href="https://support.google.com/docs/answer/3093339">Google’s IMPORTHTML page</a> in December 2026.</p></footer>
 </body>
 </html>

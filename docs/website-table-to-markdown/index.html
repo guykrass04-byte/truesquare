@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to turn a website table into Markdown | TrueSquare</title>
+<meta name="description" content="Three free ways to turn a website table into Markdown for a README, docs or Obsidian, and what to check when the table won’t show up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://guykrass04-byte.github.io/truesquare/website-table-to-markdown/">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0a09);--ink:light-dark(#1c1917,#f5f5f4);--soft:light-dark(#57534e,#b5afa9);--line:light-dark(#d6d3d1,#3b3734);--link:light-dark(#1d4ed8,#8ab4ff);--tint:light-dark(#eef3ff,#172241);--bad:light-dark(#b42318,#ff9d92)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:#1d4ed8;color:#fff;padding:clamp(32px,6vw,64px) 16px}
+header>*,main,footer{max-width:760px;margin-inline:auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 auto 14px;text-wrap:balance}
+main,footer{max-width:792px}header p{font-size:19px;margin:0 auto;text-wrap:pretty}
+main{padding:16px 16px 48px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:48px 0 10px;text-wrap:balance}
+p,li{text-wrap:pretty}p{margin-block:10px}ol,ul{padding-inline-start:24px}li+li{margin-top:6px}
+a{color:var(--link);text-underline-offset:3px}
+code{background:var(--tint);padding:2px 5px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bad{color:var(--bad);font-weight:600}
+figure{margin:20px 0}img{display:block;max-width:100%;height:auto}figure img{border:1px solid var(--line);border-radius:8px}
+figcaption{color:var(--soft);font-size:15px;margin-top:8px}
+.get{background:var(--tint);border-radius:12px;padding:24px;margin-top:48px}.get h2{margin-top:12px}
+.btn{display:inline-block;background:#1d4ed8;color:#fff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px;margin-top:6px}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+footer{padding:0 16px 48px;color:var(--soft);font-size:15px}
+pre{background:var(--tint);border-radius:8px;padding:16px;overflow-x:auto;font-size:15px;line-height:1.5}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.by{color:var(--soft);margin-top:20px}header>img,header>.btn{display:block}header>.btn{width:fit-content;margin-top:20px}header img{margin-bottom:20px;background:#fff;border-radius:16px}
+.inv{background:#fff;color:#1d4ed8}header a:focus-visible{outline-color:#fff}
+header>.inv{margin-inline:max(0px,(100% - 760px)/2) auto}header>img{margin-inline:max(0px,(100% - 760px)/2) auto}
+</style>
+</head>
+<body>
+<header>
+<h1>How to turn a website table into Markdown</h1>
+<p>Three rows? Just type them. Thirty rows? Please don’t. Here’s how to get a tool to do it.</p>
+</header>
+<main>
+<p class="by">By Guy Krass. I make TrueSquare, the extension in number 3, so I’m a bit biased. The first two ways don’t need it.</p>
+
+<h2>Which one should you pick?</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Pick it if</th></tr></thead>
+<tbody>
+<tr><td><a href="#hand">Type it</a></td><td>It’s only a few rows</td></tr>
+<tr><td><a href="#pandoc">Pandoc</a></td><td>You want the whole page, it’s public, and you don’t mind a terminal</td></tr>
+<tr><td><a href="#extension">A browser extension</a></td><td>You want one table from the page in front of you, even if you had to sign in</td></tr>
+</tbody></table></div>
+
+<h2 id="hand">1. Type it yourself</h2>
+<p>Markdown tables look scarier than they are. It’s a header row, a row of hyphens, then your data:</p>
+<pre tabindex="0"><code>| Region | Population | Share |
+| --- | ---: | ---: |
+| Asia | 4,830,000,000 | 58.7% |
+| Africa | 1,550,000,000 | 18.8% |
+| Europe | 745,000,000 | 9.1% |</code></pre>
+<p>See the colon in <code>---:</code>? That pushes the column to the right, which looks nicer for numbers. And no, you don’t have to line up the bars. It’ll look fine once it’s rendered.</p>
+
+<h2 id="pandoc">2. Hand the page to Pandoc</h2>
+<p><a href="https://pandoc.org/installing.html">Pandoc</a> is a free tool that converts documents between loads of formats. Give it a page address and you get GitHub-style Markdown back:</p>
+<pre tabindex="0"><code>pandoc -f html -t gfm https://example.com/page -o page.md</code></pre>
+<p>You’ll get the whole page, menus and all, so open the file and keep just the table. Pandoc also downloads the page by itself. If the table sits behind a login, or only appears once the page’s scripts run, it won’t be there.</p>
+
+<h2 id="extension">3. Grab just the table with an extension</h2>
+<p>An extension reads the page you already have open, so there’s no login trouble and nothing to trim. Mine’s called TrueSquare. It’s free, it’s for Chrome, and it goes like this:</p>
+<ol>
+<li>Open the page and click the TrueSquare icon. You’ll see a list of the tables it found.</li>
+<li>Pick yours. Want to drop or reorder columns? Open <strong>Columns</strong>.</li>
+<li>Want to keep the links? Tick <strong>Include link URLs</strong>.</li>
+<li>Next to “Copy as”, click <strong>Markdown</strong>, then paste. Done.</li>
+</ol>
+<figure><a href="panel.png"><img src="panel.png" width="1280" height="800" alt="TrueSquare open beside a population table, with the column list open and a Markdown button under Copy as"></a><figcaption>TrueSquare on a demo page, with the column list open.</figcaption></figure>
+
+<h2>Some things just won’t fit</h2>
+<p>Markdown tables are pretty basic. Every row has to stay on one line, and there’s no such thing as a merged cell. So TrueSquare has to make a few calls for you:</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">On the page</th><th scope="col">What you get</th></tr></thead>
+<tbody>
+<tr><td>A merged cell</td><td>The value again in every cell it covered</td></tr>
+<tr><td>A list</td><td>One line, like <code>a; b; c</code></td></tr>
+<tr><td>A line break</td><td>A space</td></tr>
+<tr><td>A <code>|</code> in the text</td><td><code>\|</code>, so it doesn’t start a new column</td></tr>
+<tr><td>A link</td><td>Just the text, or <code>[text](url)</code> if you ticked Include link URLs</td></tr>
+</tbody></table></div>
+<p>Numbers come out exactly as the page shows them. It doesn’t add those alignment colons though, so pop them in yourself if you want them.</p>
+
+<h2>Table not showing up? Check these</h2>
+<p>If all you see is a pile of bars and hyphens, it’s usually something small:</p>
+<ul>
+<li><strong>No blank line above it.</strong> GitHub won’t draw the table without one.</li>
+<li><strong>Too few hyphens.</strong> Use at least three per column in that second row.</li>
+<li><strong>The columns don’t match.</strong> The header row and the hyphen row need the same number.</li>
+<li><strong>A stray <code>|</code> inside a cell.</strong> Put a <code>\</code> before it. In Obsidian, that goes for links like <code>[[Page\|name]]</code> too.</li>
+<li><strong>The app doesn’t do tables.</strong> GitHub and Obsidian do, but plain old Markdown never had them.</li>
+</ul>
+
+<section class="get">
+<img src="icon.png" width="56" height="56" alt="">
+<h2>Want to try TrueSquare?</h2>
+<p>It’s free, open source and has no row limit. It only runs when you click it, and your tables never leave your computer.</p>
+<a class="btn" href="https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci">Add to Chrome</a>
+</section>
+<p>Need it in a spreadsheet instead? Here’s <a href="../copy-website-table-to-excel/">how to copy a website table to Excel</a>.</p>
+</main>
+<footer><p>TrueSquare is by Carpenter Apps. <a href="https://github.com/guykrass04-byte/truesquare">Source code</a></p>
+<p>I checked this against <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables">GitHub’s table guide</a>, the <a href="https://github.github.com/gfm/#tables-extension-">GitHub Markdown spec</a>, the <a href="https://pandoc.org/MANUAL.html">Pandoc manual</a> and <a href="https://obsidian.md/help/advanced-syntax">Obsidian’s help</a> in December 2026.</p></footer>
+</body>
+</html>
