@@ -1,3 +1,5 @@
+<img src="static/icons/icon-128.png" width="80" height="80" alt="TrueSquare icon">
+
 # TrueSquare: Table to CSV, Excel & Markdown
 
 A Chrome extension by Carpenter Apps. Copy any table on a web page as CSV, Excel-ready text, Markdown or HTML. Free, no row limits, no account, no tracking.

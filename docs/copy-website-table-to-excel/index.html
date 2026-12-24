@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to copy a table from a website to Excel | TrueSquare</title>
+<meta name="description" content="Four free ways to copy a table from a website to Excel, and how to stop 652.230 turning into 652.23 or 007 turning into 7.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://guykrass04-byte.github.io/truesquare/copy-website-table-to-excel/">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0a09);--ink:light-dark(#1c1917,#f5f5f4);--soft:light-dark(#57534e,#b5afa9);--line:light-dark(#d6d3d1,#3b3734);--link:light-dark(#1d4ed8,#8ab4ff);--tint:light-dark(#eef3ff,#172241);--bad:light-dark(#b42318,#ff9d92)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:#1d4ed8;color:#fff;padding:clamp(32px,6vw,64px) 16px}
+header>*,main,footer{max-width:760px;margin-inline:auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 auto 14px;text-wrap:balance}
+main,footer{max-width:792px}header p{font-size:19px;margin:0 auto;text-wrap:pretty}
+main{padding:16px 16px 48px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:48px 0 10px;text-wrap:balance}
+p,li{text-wrap:pretty}p{margin-block:10px}ol,ul{padding-inline-start:24px}li+li{margin-top:6px}
+a{color:var(--link);text-underline-offset:3px}
+code{background:var(--tint);padding:2px 5px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bad{color:var(--bad);font-weight:600}
+figure{margin:20px 0}img{display:block;max-width:100%;height:auto}figure img{border:1px solid var(--line);border-radius:8px}
+figcaption{color:var(--soft);font-size:15px;margin-top:8px}
+.get{background:var(--tint);border-radius:12px;padding:24px;margin-top:48px}.get h2{margin-top:12px}
+.btn{display:inline-block;background:#1d4ed8;color:#fff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px;margin-top:6px}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+footer{padding:0 16px 48px;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>How to copy a table from a website to Excel</h1>
+<p>Try plain copy and paste first. If the columns collapse or the numbers change, use one of the three methods below it.</p>
+</header>
+<main>
+
+<h2>Which method to use</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr><td><a href="#paste">Copy and paste</a></td><td>A small, simple table you need once</td></tr>
+<tr><td><a href="#fromweb">Excel’s From Web</a></td><td>A public page you want to refresh later</td></tr>
+<tr><td><a href="#importhtml">IMPORTHTML</a></td><td>Google Sheets and a public page</td></tr>
+<tr><td><a href="#extension">A browser extension</a></td><td>Pages behind a login, tables that won’t paste cleanly, or numbers in another country’s format</td></tr>
+</tbody></table></div>
+
+<h2 id="paste">1. Copy and paste</h2>
+<ol>
+<li>Drag from the first cell of the table to the last, then press Ctrl+C (Cmd+C on a Mac).</li>
+<li>Click a cell in Excel and press Ctrl+V.</li>
+<li>If the fonts and colours come along too, open the paste options and choose <strong>Match Destination Formatting</strong>.</li>
+</ol>
+<p>If everything lands in column A, the page probably isn’t using a real table. Many sites draw a grid out of ordinary boxes, so there are no columns for Excel to find. Skip to method 4.</p>
+
+<h2 id="fromweb">2. Excel’s From Web</h2>
+<ol>
+<li>In Excel, go to <strong>Data &gt; Get Data &gt; From Other Sources &gt; From Web</strong>.</li>
+<li>Paste the page address and select <strong>OK</strong>.</li>
+<li>Pick your table in the Navigator window, then select <strong>Load</strong>.</li>
+</ol>
+<p>You can refresh the data later without copying again. These steps are for Excel on Windows. Excel opens the page by itself, so a page you’re signed in to in your browser may not load.</p>
+
+<h2 id="importhtml">3. IMPORTHTML in Google Sheets</h2>
+<p>Put this in an empty cell, with your own page address:</p>
+<p><code>=IMPORTHTML("https://example.com/page", "table", 1)</code></p>
+<p>The last number picks the table: 1 is the first on the page, 2 is the second. Google fetches the page itself, so it has to be public.</p>
+
+<h2 id="extension">4. A browser extension</h2>
+<p>An extension reads the table from the page already open in your browser, so it also works on pages you’re signed in to. We make a free one for Chrome called TrueSquare:</p>
+<ol>
+<li>Open the page and click the TrueSquare icon. It lists the tables it finds.</li>
+<li>Pick yours and check the preview. Untick any columns you don’t want.</li>
+<li>Click <strong>Copy for Excel / Sheets</strong> and paste, or download an Excel file.</li>
+</ol>
+<figure><a href="panel.png"><img src="panel.png" width="1280" height="800" alt="TrueSquare open beside a population table, showing a preview and the Copy for Excel / Sheets button"></a><figcaption>TrueSquare on our demo page. The selected table is outlined in blue.</figcaption></figure>
+
+<h2>Why the numbers change</h2>
+<p>Excel reads pasted text using your computer’s number format, not the website’s. It also treats anything that looks like a number as one.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">On the page</th><th scope="col">In Excel</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>652.230</td><td class="bad">652.23</td><td>A German page uses dots for thousands. English Excel reads a decimal point.</td></tr>
+<tr><td>1,420</td><td class="bad">1,42</td><td>The reverse: German Excel reads the comma as a decimal mark.</td></tr>
+<tr><td>007</td><td class="bad">7</td><td>Excel drops the leading zeros.</td></tr>
+</tbody></table></div>
+<p><strong>For thousands and decimals,</strong> TrueSquare’s copy button rewrites each number in your own format. If a column could be read either way, check it in the preview.</p>
+<p><strong>For codes like 007,</strong> download the Excel file instead of pasting. The file stores them as text, so the zeros stay.</p>
+<p><strong>To fix it in Excel itself,</strong> recent versions let you turn off “Remove leading zeros” under <strong>File &gt; Options &gt; Data &gt; Automatic Data Conversion</strong>. On a Mac it’s under <strong>Excel &gt; Preferences &gt; Edit</strong>.</p>
+
+<h2>When you only get some of the rows</h2>
+<p>If the page says something like “Showing 1 to 5 of 57”, only those 5 rows are on screen, so a copy only gets those 5. Set the page size to All if the site offers it, or copy each page in turn. TrueSquare warns you when it spots a paged table, but it won’t collect the other pages for you.</p>
+<figure><a href="paged.png"><img src="paged.png" width="1280" height="800" loading="lazy" alt="TrueSquare warning that only this page is included, showing 1 to 5 of 57"></a><figcaption>The warning on a paged table, using sample data.</figcaption></figure>
+
+<section class="get">
+<img src="icon.png" width="56" height="56" alt="">
+<h2>Get TrueSquare</h2>
+<p>Free, open source and with no row limit. It runs only when you click it, and your tables never leave your computer.</p>
+<a class="btn" href="https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci">Add to Chrome</a>
+</section>
+</main>
+<footer><p>By Carpenter Apps, the maker of TrueSquare. <a href="https://github.com/guykrass04-byte/truesquare">Source code</a></p>
+<p>Checked against <a href="https://support.microsoft.com/en-us/office/import-data-from-data-sources-power-query-be4330b3-5356-486c-a168-b68e9e616f5a">Microsoft’s import guide</a>, <a href="https://techcommunity.microsoft.com/t5/microsoft-365-insider-blog/control-data-conversions-in-excel-for-windows-and-mac/ba-p/4215336">its data conversion notes</a> and <a href="https://support.google.com/docs/answer/3093339">Google’s IMPORTHTML page</a> in December 2026.</p></footer>
+</body>
+</html>
