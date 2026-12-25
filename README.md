@@ -4,6 +4,12 @@
 
 A Chrome extension by Carpenter Apps. Copy any table on a web page as CSV, Excel-ready text, Markdown or HTML. Free, no row limits, no account, no tracking.
 
+<a href="https://chromewebstore.google.com/detail/truesquare-table-to-csv-e/igommpdkjlafagbocihikhjmaoimijci"><img src="assets/chrome-web-store-badge.png" width="206" height="58" alt="Available in the Chrome Web Store"></a>
+
+![TrueSquare open beside a population table, showing a preview and the Copy for Excel / Sheets button](store/screenshot-1.png)
+
+Guides: [copy a table from a website to Excel](https://guykrass04-byte.github.io/truesquare/copy-website-table-to-excel/) and [turn a website table into Markdown](https://guykrass04-byte.github.io/truesquare/website-table-to-markdown/).
+
 This repository holds the free core, licensed under GPL-3.0.
 
 ## What it does
